@@ -1,0 +1,9 @@
+[package]
+name = "rexviz-term"
+description = "Terminal backends (Kitty, Sixel, half-block, text) and input handling."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rexviz-core = { path = "../rexviz-core" }

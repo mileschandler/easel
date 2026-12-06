@@ -1,0 +1,9 @@
+[package]
+name = "rexviz-core"
+description = "Scene model, validation, animation clock and rasterizer. No I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+

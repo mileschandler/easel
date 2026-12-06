@@ -1,0 +1,9 @@
+[package]
+name = "rexviz-rex"
+description = "Rex host integration: open, labels, OSC 7501/7577, control API calls."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rexviz-core = { path = "../rexviz-core" }
