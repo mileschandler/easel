@@ -1,0 +1,9 @@
+{"op":"scene","nodes":[
+ {"id":"plain","type":"rect","x":40,"y":40,"w":160,"h":80,"label":"default"},
+ {"id":"square","type":"rect","x":240,"y":40,"w":160,"h":80,"r":0,"fill":"accent","stroke":"none","label":"accent, r 0"},
+ {"id":"round","type":"rect","x":440,"y":40,"w":160,"h":80,"r":40,"fill":"#2d333b","stroke":"good","width":4,"label":"r 40"},
+ {"id":"light","type":"rect","x":640,"y":40,"w":120,"h":80,"fill":"#f5f5f0","label":"dark text"},
+ {"id":"half","type":"rect","x":40,"y":180,"w":300,"h":120,"fill":"warn","opacity":0.5,"label":"opacity 0.5","size":24},
+ {"id":"behind","type":"rect","x":400,"y":180,"w":200,"h":120,"fill":"bad","z":-1},
+ {"id":"front","type":"rect","x":480,"y":230,"w":240,"h":160,"fill":"#4f9dff80","stroke":"fg","label":"z above, alpha fill"},
+ {"id":"thin","type":"rect","x":40,"y":340,"w":300,"h":60,"fill":"none","stroke":"muted","width":1,"label":"no fill, 1px stroke"}]}

@@ -7,7 +7,7 @@ JSON protocol; rexviz animates it at 30–60 fps without the agent in the frame
 loop. Works in any modern terminal via Kitty graphics, Sixel or half-blocks, with
 Rex as the best-supported host.
 
-Status: **pre-M0** — scaffold only. The full design and milestones are in
+Status: **M1 done** — scenes parse, validate and render to PNG (`rexviz render`). No terminal output or live updates yet. The full design and milestones are in
 [docs/HANDOFF.md](docs/HANDOFF.md); decisions are logged in
 [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -22,9 +22,15 @@ Status: **pre-M0** — scaffold only. The full design and milestones are in
 
 ## Build
 
-Requires Rust 1.75 or newer (edition 2021, workspace inheritance).
+Requires a recent stable Rust (developed on 1.100) (edition 2021, workspace inheritance).
 
 ```sh
 cargo build
 cargo test
+cargo run -p rexviz -- render examples/packets.json        # writes examples/packets.png
+cargo run -p rexviz -- render examples/packets.json --summary
 ```
+
+Golden images live in `crates/rexviz-core/tests/golden/`. After an intended rendering
+change, regenerate them with `REXVIZ_BLESS=1 cargo test -p rexviz-core --test golden`
+and look at the diffs before committing.

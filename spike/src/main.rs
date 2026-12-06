@@ -726,7 +726,7 @@ mod tests {
         let rgba = vec![7u8; 64 * 64 * 4];
         let f = kitty_frame(&rgba, 64, 64);
         assert!(f.starts_with("\x1b_Ga=T,f=32,s=64,v=64,i=1,p=1,q=2,C=1,m=1;"));
-        assert!(f.ends_with("\x1b_Gm=0;") == false && f.ends_with("\x1b\\"));
+        assert!(!f.ends_with("\x1b_Gm=0;") && f.ends_with("\x1b\\"));
         assert!(f.matches("\x1b_G").count() > 1);
     }
 

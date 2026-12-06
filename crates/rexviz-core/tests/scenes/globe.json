@@ -1,0 +1,4 @@
+{"op":"scene","nodes":[
+ {"id":"g0","type":"globe","x":180,"y":200,"r":140,"label":"lon 0, lat 0"},
+ {"id":"g1","type":"globe","x":480,"y":200,"r":110,"lon":45,"lat":25,"stroke":"muted","label":"lon 45, lat 25"},
+ {"id":"g2","type":"globe","x":690,"y":200,"r":70,"lon":-120,"lat":-40,"texture":"bands.png","label":"texture"}]}

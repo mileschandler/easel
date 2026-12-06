@@ -1,0 +1,15 @@
+{"op":"scene","nodes":[
+ {"id":"title","type":"text","x":400,"y":30,"text":"rexviz architecture","align":"center","size":20},
+ {"id":"agent","type":"rect","x":40,"y":80,"w":150,"h":56,"label":"agent","fill":"accent"},
+ {"id":"cli","type":"rect","x":40,"y":200,"w":150,"h":56,"label":"rexviz CLI"},
+ {"id":"core","type":"group","x":260,"y":150,"children":[
+   {"id":"corebg","type":"rect","x":0,"y":0,"w":280,"h":160,"fill":"#161a22","stroke":"muted"},
+   {"id":"coret","type":"text","x":12,"y":18,"text":"rexviz-core","size":13,"fill":"muted"},
+   {"id":"scene","type":"rect","x":20,"y":40,"w":110,"h":44,"label":"scene","size":14},
+   {"id":"raster","type":"rect","x":150,"y":40,"w":110,"h":44,"label":"rasterize","size":14},
+   {"id":"clock","type":"rect","x":20,"y":100,"w":110,"h":44,"label":"clock","size":14,"opacity":0.6}]},
+ {"id":"term","type":"rect","x":610,"y":120,"w":150,"h":56,"label":"term backends"},
+ {"id":"rex","type":"rect","x":610,"y":280,"w":150,"h":56,"label":"rex adapter"},
+ {"id":"world","type":"globe","x":685,"y":400,"r":34,"lon":-100,"lat":20}],
+ "edges":[["agent","cli"],{"from":"cli","to":"scene","label":"JSON"},["scene","raster"],
+  {"from":"raster","to":"term","label":"RGBA"},["cli","rex"]]}

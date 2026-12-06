@@ -201,9 +201,9 @@ Build in this order. Each milestone ends with its acceptance checks passing and 
 
 ### M1 — Core renderer
 
-- [ ] Scene types, JSON parser and validator with clear errors.
-- [ ] tiny-skia rasterizer for all primitives, text included.
-- [ ] Golden-image tests: each primitive and the packet example render to PNGs that match checked-in references.
+- [x] Scene types, JSON parser and validator with clear errors.
+- [x] tiny-skia rasterizer for all primitives, text included. *(Globe texture is procedural until an earth map is bundled.)*
+- [x] Golden-image tests: each primitive and the packet example render to PNGs that match checked-in references.
 
 ### M2 — Animation engine
 
