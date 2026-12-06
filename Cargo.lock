@@ -511,6 +511,7 @@ dependencies = [
 name = "rexviz"
 version = "0.0.1"
 dependencies = [
+ "png",
  "rexviz-core",
  "rexviz-rex",
  "rexviz-term",

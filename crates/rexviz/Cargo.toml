@@ -9,3 +9,4 @@ license.workspace = true
 rexviz-core = { path = "../rexviz-core" }
 rexviz-term = { path = "../rexviz-term" }
 rexviz-rex = { path = "../rexviz-rex" }
+png = "0.18"

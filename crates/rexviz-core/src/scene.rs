@@ -11,6 +11,7 @@ use resvg::tiny_skia::{Path, PathBuilder};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::anim::BehaviorSpec;
 use crate::color::{parse_paint, Paint, Theme};
 
 pub const DEFAULT_CANVAS: (f32, f32) = (800.0, 450.0);
@@ -87,6 +88,12 @@ pub struct NodeSpec {
     pub lat: Option<f32>,
     #[serde(default)]
     pub texture: Option<String>,
+    /// Degrees clockwise about the node's centre (or origin, for paths and groups).
+    #[serde(default)]
+    pub rotate: Option<f32>,
+    /// Uniform scale about the same point.
+    #[serde(default)]
+    pub scale: Option<f32>,
     #[serde(default)]
     pub children: Option<Vec<NodeSpec>>,
 }
@@ -125,16 +132,22 @@ impl Kind {
     /// Every kind also accepts id, type, label, z and opacity.
     fn props(self) -> (&'static [&'static str], &'static [&'static str]) {
         match self {
-            Kind::Rect => (&["x", "y", "w", "h"], &["r", "fill", "stroke", "width", "size"]),
-            Kind::Circle => (&["x", "y", "r"], &["fill", "stroke", "width", "size"]),
-            Kind::Line => (&["x", "y", "x2", "y2"], &["stroke", "width", "arrow"]),
-            Kind::Path => (&["d"], &["x", "y", "fill", "stroke", "width"]),
-            Kind::Text => (&["x", "y"], &["text", "size", "align", "fill"]),
-            Kind::Group => (&["children"], &["x", "y"]),
-            Kind::Image => (&["x", "y", "src"], &["w", "h"]),
-            Kind::Svg => (&["x", "y", "svg"], &["w", "h"]),
-            Kind::Globe => (&["x", "y", "r"], &["lon", "lat", "texture", "fill", "stroke", "width", "size"]),
+            Kind::Rect => (&["x", "y", "w", "h"], &["r", "fill", "stroke", "width", "size", "rotate", "scale"]),
+            Kind::Circle => (&["x", "y", "r"], &["fill", "stroke", "width", "size", "rotate", "scale"]),
+            Kind::Line => (&["x", "y", "x2", "y2"], &["stroke", "width", "arrow", "rotate", "scale"]),
+            Kind::Path => (&["d"], &["x", "y", "fill", "stroke", "width", "rotate", "scale"]),
+            Kind::Text => (&["x", "y"], &["text", "size", "align", "fill", "scale"]),
+            Kind::Group => (&["children"], &["x", "y", "rotate", "scale"]),
+            Kind::Image => (&["x", "y", "src"], &["w", "h", "rotate", "scale"]),
+            Kind::Svg => (&["x", "y", "svg"], &["w", "h", "rotate", "scale"]),
+            Kind::Globe => (&["x", "y", "r"], &["lon", "lat", "texture", "fill", "stroke", "width", "size", "scale"]),
         }
+    }
+
+    /// Whether this kind has `prop` (required, optional, or common to all kinds).
+    pub fn accepts(self, prop: &str) -> bool {
+        let (req, opt) = self.props();
+        req.contains(&prop) || opt.contains(&prop) || matches!(prop, "label" | "z" | "opacity")
     }
 }
 
@@ -145,7 +158,7 @@ impl NodeSpec {
         macro_rules! check {
             ($($f:ident),*) => { $( if self.$f.is_some() { v.push(stringify!($f)); } )* };
         }
-        check!(x, y, w, h, r, x2, y2, fill, stroke, width, text, size, align, arrow, d, src, svg, lon, lat, texture, children);
+        check!(x, y, w, h, r, x2, y2, fill, stroke, width, text, size, align, arrow, d, src, svg, lon, lat, texture, rotate, scale, children);
         v
     }
 }
@@ -215,7 +228,7 @@ impl Node {
         let nums = [
             ("x", spec.x), ("y", spec.y), ("w", spec.w), ("h", spec.h), ("r", spec.r), ("x2", spec.x2),
             ("y2", spec.y2), ("width", spec.width), ("opacity", spec.opacity), ("size", spec.size),
-            ("lon", spec.lon), ("lat", spec.lat),
+            ("lon", spec.lon), ("lat", spec.lat), ("rotate", spec.rotate), ("scale", spec.scale),
         ];
         for (name, v) in nums {
             if let Some(v) = v {
@@ -226,6 +239,9 @@ impl Node {
                     return Err(at(format!("\"{name}\" must not be negative (got {v})")));
                 }
             }
+        }
+        if spec.scale.is_some_and(|s| s <= 0.0) {
+            return Err(at("\"scale\" must be greater than 0".into()));
         }
         let opacity = spec.opacity.unwrap_or(1.0);
         if !(0.0..=1.0).contains(&opacity) {
@@ -349,7 +365,7 @@ impl Edge {
             },
             Value::Object(o) => {
                 for k in o.keys() {
-                    if !matches!(k.as_str(), "from" | "to" | "label" | "stroke" | "width" | "arrow" | "op") {
+                    if !matches!(k.as_str(), "from" | "to" | "label" | "stroke" | "width" | "arrow" | "op" | "remove") {
                         return err(format!("{at}: unknown edge prop \"{k}\"; edges accept from, to, label, stroke, width, arrow"));
                     }
                 }
@@ -400,13 +416,15 @@ impl fmt::Display for Target {
     }
 }
 
-/// A behavior as attached to a target. Its parameters are checked and run by the animation engine (M2).
+/// A behavior attached to a target: run by the [`crate::anim::Animator`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct Behavior {
     pub on: Target,
     /// Behavior name: spin, pulse, tween, follow, emit or flash.
     pub name: String,
+    /// Parameters as written, for the summary.
     pub params: Value,
+    pub spec: BehaviorSpec,
 }
 
 pub const BEHAVIORS: &[&str] = &["spin", "pulse", "tween", "follow", "emit", "flash"];
@@ -425,7 +443,9 @@ impl Behavior {
         if !BEHAVIORS.contains(&name.as_str()) {
             return err(format!("{at}: unknown behavior \"{name}\"; expected one of {}", BEHAVIORS.join(", ")));
         }
-        Ok(Behavior { on: Target::parse(on), name: name.to_string(), params: o[name.as_str()].clone() })
+        let params = o[name.as_str()].clone();
+        let spec = BehaviorSpec::parse(name, &params, at)?;
+        Ok(Behavior { on: Target::parse(on), name: name.to_string(), params, spec })
     }
 }
 
@@ -511,7 +531,7 @@ impl Scene {
         }
         for (i, b) in spec.behaviors.iter().enumerate() {
             let beh = Behavior::from_value(b, &format!("behaviors[{i}]"))?;
-            scene.check_target(&beh.on, &format!("behaviors[{i}]"))?;
+            beh.spec.check_target(&scene, &beh.on, &format!("behaviors[{i}]"))?;
             scene.behaviors.push(beh);
         }
         Ok(scene)
@@ -533,14 +553,6 @@ impl Scene {
         match dup {
             Some(id) => err(format!("duplicate node id \"{id}\"")),
             None => Ok(()),
-        }
-    }
-
-    fn check_target(&self, t: &Target, at: &str) -> Result<(), Error> {
-        match t {
-            Target::Node(id) if self.find(id).is_none() => err(format!("{at}: unknown node \"{id}\"")),
-            Target::Edge(a, b) if self.edge(a, b).is_none() => err(format!("{at}: unknown edge \"{a}->{b}\"")),
-            _ => Ok(()),
         }
     }
 
@@ -580,6 +592,32 @@ impl Scene {
             }
         });
         hit
+    }
+
+    pub fn find_mut(&mut self, id: &str) -> Option<&mut Node> {
+        fn walk<'a>(nodes: &'a mut [Node], id: &str) -> Option<&'a mut Node> {
+            for n in nodes {
+                if n.spec.id == id {
+                    return Some(n);
+                }
+                if let Some(hit) = walk(&mut n.children, id) {
+                    return Some(hit);
+                }
+            }
+            None
+        }
+        walk(&mut self.nodes, id)
+    }
+
+    /// Remove an edge (and behaviors on it).
+    pub fn remove_edge(&mut self, from: &str, to: &str) -> Result<(), Error> {
+        let before = self.edges.len();
+        self.edges.retain(|e| !(e.from == from && e.to == to));
+        if self.edges.len() == before {
+            return err(format!("unknown edge \"{from}->{to}\""));
+        }
+        self.behaviors.retain(|b| b.on != Target::Edge(from.to_string(), to.to_string()));
+        Ok(())
     }
 
     pub fn edge(&self, from: &str, to: &str) -> Option<&Edge> {
@@ -650,14 +688,11 @@ impl Scene {
 
     /// Plain-text description of the scene, for agents and logs.
     pub fn summary(&self) -> String {
-        let mut s = format!(
-            "scene {}x{}: {} nodes, {} edges, {} behaviors\n",
-            self.canvas.0,
-            self.canvas.1,
-            self.node_count(),
-            self.edges.len(),
-            self.behaviors.len()
-        );
+        let mut s = format!("scene {}x{}: {} nodes, {} edges", self.canvas.0, self.canvas.1, self.node_count(), self.edges.len());
+        if !self.behaviors.is_empty() {
+            s += &format!(", {} behaviors", self.behaviors.len());
+        }
+        s.push('\n');
         self.visit(&mut |n, ox, oy| {
             let depth = if ox != 0.0 || oy != 0.0 { "    " } else { "  " };
             let mut line = format!("{depth}{} {}", n.id(), n.kind.name());
@@ -674,6 +709,12 @@ impl Scene {
             }
             if n.kind == Kind::Group {
                 line += &format!(" ({} children)", n.children.len());
+            }
+            if let Some(r) = n.spec.rotate.filter(|r| *r != 0.0) {
+                line += &format!(" rotate {r}");
+            }
+            if n.opacity < 1.0 {
+                line += &format!(" opacity {}", n.opacity);
             }
             s += &line;
             s.push('\n');

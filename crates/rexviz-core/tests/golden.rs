@@ -7,7 +7,8 @@
 
 use std::path::{Path, PathBuf};
 
-use rexviz_core::{Assets, Pixmap, Renderer, Scene};
+use rexviz_core::anim::Script;
+use rexviz_core::{Animator, Assets, Pixmap, Renderer, Scene};
 
 /// Images the scenes refer to, generated here so the test needs no binary fixtures.
 struct TestAssets;
@@ -150,4 +151,20 @@ fn deterministic() {
     let (a, _) = render_file("packets", W, H);
     let (b, _) = render_file("packets", W, H);
     assert!(a.data() == b.data());
+}
+
+/// Animation frames from a script, at 30 fps with a fixed seed: frame N looks the same every run.
+#[test]
+fn anim_frames() {
+    let text = std::fs::read_to_string(root().join("scenes/anim.jsonl")).unwrap();
+    let mut script = Script::parse(&text).unwrap();
+    let mut a = Animator::new(Scene::default(), 1);
+    let mut renderer = Renderer::new(TestAssets);
+    let mut frame = 0;
+    for n in [10, 20, 45] {
+        script.run_to_frame(&mut a, n - frame, 1000.0 / 30.0).unwrap();
+        frame = n;
+        let pm = renderer.render(&a.frame(), W, H).pixmap;
+        check(&format!("anim_f{n}"), &pm);
+    }
 }

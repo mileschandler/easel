@@ -207,8 +207,8 @@ Build in this order. Each milestone ends with its acceptance checks passing and 
 
 ### M2 — Animation engine
 
-- [ ] Clock, behaviors (spin, pulse, tween, follow, emit, flash) and easing.
-- [ ] Deterministic mode (`--seed`, fixed timestep) so tests can snapshot frame N.
+- [x] Clock, behaviors (spin, pulse, tween, follow, emit, flash) and easing.
+- [x] Deterministic mode (`--seed`, fixed timestep) so tests can snapshot frame N.
 
 ### M3 — Terminal backends
 

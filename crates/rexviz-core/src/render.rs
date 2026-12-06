@@ -124,9 +124,9 @@ impl Renderer {
         if let Some(label) = &e.label {
             let (mx, my) = ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0);
             let (px, py) = map(ts, mx, my);
-            let size = EDGE_LABEL_SIZE * ts.sx;
+            let size = EDGE_LABEL_SIZE * uscale(ts);
             let w = self.text.measure(label, size);
-            let pad = 3.0 * ts.sx;
+            let pad = 3.0 * uscale(ts);
             if let Some(r) = Rect::from_xywh(px - w / 2.0 - pad, py - size * 0.7, w + 2.0 * pad, size * 1.4) {
                 pm.fill_rect(r, &solid(Theme::get("bg"), 0.85), Transform::identity(), None);
             }
@@ -140,6 +140,7 @@ impl Renderer {
         if op <= 0.0 {
             return;
         }
+        let ts = node_transform(n, ts);
         let (x, y) = (s.x.unwrap_or(0.0), s.y.unwrap_or(0.0));
         match n.kind {
             Kind::Rect => {
@@ -194,7 +195,7 @@ impl Renderer {
                 let Some(color) = paint_or(n.fill, "fg") else { return };
                 let (px, py) = map(ts, x, y);
                 let align = Align::parse(s.align.as_deref(), Align::Left);
-                self.text.draw(ctx.pm, text, px, py, s.size.unwrap_or(DEFAULT_LABEL_SIZE) * ts.sx, align, color, op);
+                self.text.draw(ctx.pm, text, px, py, s.size.unwrap_or(DEFAULT_LABEL_SIZE) * uscale(ts), align, color, op);
             }
             Kind::Group => {
                 let t = ts.pre_translate(x, y);
@@ -253,7 +254,7 @@ impl Renderer {
                     None => None,
                 };
                 let (cx, cy) = map(ts, x, y);
-                globe::draw(ctx.pm, cx, cy, r * ts.sx, s.lon.unwrap_or(0.0), s.lat.unwrap_or(0.0), texture.as_deref(), op);
+                globe::draw(ctx.pm, cx, cy, r * uscale(ts), s.lon.unwrap_or(0.0), s.lat.unwrap_or(0.0), texture.as_deref(), op);
                 if let Some(c) = paint_or(n.stroke, "none") {
                     if let Some(p) = PathBuilder::from_circle(x, y, r) {
                         stroke_path(ctx.pm, &p, c, s.width.unwrap_or(1.5), op, ts);
@@ -297,7 +298,7 @@ impl Renderer {
             _ => Theme::get("fg"),
         };
         let (px, py) = map(ts, x, y);
-        self.text.draw(pm, text, px, py, size * ts.sx, Align::Center, color, op);
+        self.text.draw(pm, text, px, py, size * uscale(ts), Align::Center, color, op);
     }
 
     fn image(&mut self, src: &str) -> Result<Arc<Pixmap>, String> {
@@ -338,8 +339,29 @@ fn by_z(nodes: &[Node]) -> Vec<&Node> {
     v
 }
 
+/// The uniform scale of a transform (rotation removed): sizes text and globes.
+fn uscale(ts: Transform) -> f32 {
+    (ts.sx * ts.sx + ts.ky * ts.ky).sqrt()
+}
+
+/// Apply a node's `rotate` and `scale` about its centre (or origin for paths, groups and text).
+fn node_transform(n: &Node, ts: Transform) -> Transform {
+    let s = &n.spec;
+    let (rot, sc) = (s.rotate.unwrap_or(0.0), s.scale.unwrap_or(1.0));
+    if rot == 0.0 && sc == 1.0 {
+        return ts;
+    }
+    let (x, y) = (s.x.unwrap_or(0.0), s.y.unwrap_or(0.0));
+    let (px, py) = match n.kind {
+        Kind::Rect | Kind::Image | Kind::Svg => (x + s.w.unwrap_or(0.0) / 2.0, y + s.h.unwrap_or(0.0) / 2.0),
+        Kind::Line => ((x + s.x2.unwrap_or(x)) / 2.0, (y + s.y2.unwrap_or(y)) / 2.0),
+        _ => (x, y),
+    };
+    ts.pre_translate(px, py).pre_rotate(rot).pre_scale(sc, sc).pre_translate(-px, -py)
+}
+
 fn map(ts: Transform, x: f32, y: f32) -> (f32, f32) {
-    (ts.sx * x + ts.kx * y + ts.tx, ts.ky * x + ts.sy * y + ts.ty)
+    (uscale(ts) * x + ts.kx * y + ts.tx, ts.ky * x + ts.sy * y + ts.ty)
 }
 
 /// The node's paint, or the theme default when it was left out. `None` means don't paint.

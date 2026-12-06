@@ -7,7 +7,7 @@ JSON protocol; rexviz animates it at 30–60 fps without the agent in the frame
 loop. Works in any modern terminal via Kitty graphics, Sixel or half-blocks, with
 Rex as the best-supported host.
 
-Status: **M1 done** — scenes parse, validate and render to PNG (`rexviz render`). No terminal output or live updates yet. The full design and milestones are in
+Status: **M2 done** — scenes parse, validate, animate (spin, pulse, tween, follow, emit, flash) and render to PNG or animated PNG. No terminal output or socket yet. The full design and milestones are in
 [docs/HANDOFF.md](docs/HANDOFF.md); decisions are logged in
 [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -29,6 +29,8 @@ cargo build
 cargo test
 cargo run -p rexviz -- render examples/packets.json        # writes examples/packets.png
 cargo run -p rexviz -- render examples/packets.json --summary
+cargo run -p rexviz -- render examples/packets-live.jsonl --at 667          # one moment of a script
+cargo run -p rexviz -- render examples/packets-live.jsonl --frames 90 --size 640x360  # animated PNG
 ```
 
 Golden images live in `crates/rexviz-core/tests/golden/`. After an intended rendering
