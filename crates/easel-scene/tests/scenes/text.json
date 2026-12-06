@@ -1,0 +1,10 @@
+{"op": "scene", "look": false,"nodes":[
+ {"id":"l","type":"text","x":400,"y":40,"text":"left aligned at x=400","align":"left"},
+ {"id":"c","type":"text","x":400,"y":80,"text":"centred at x=400","align":"center","fill":"accent"},
+ {"id":"r","type":"text","x":400,"y":120,"text":"right aligned at x=400","align":"right","fill":"good"},
+ {"id":"guide","type":"line","x":400,"y":20,"x2":400,"y2":140,"stroke":"muted","width":1},
+ {"id":"big","type":"text","x":40,"y":200,"text":"Big 40px","size":40,"fill":"warn"},
+ {"id":"small","type":"text","x":40,"y":250,"text":"small 10px: The quick brown fox jumps over the lazy dog 0123456789","size":10},
+ {"id":"sym","type":"text","x":40,"y":300,"text":"symbols: {}[]()<>=-+*/\\|&^%$#@!?~ queue->w2 pkt#412","size":16,"fill":"fg"},
+ {"id":"lab","type":"text","x":40,"y":350,"text":"=formula text: {2+3} and {round(pi*100)/100}","fill":"bad"},
+ {"id":"fade","type":"text","x":40,"y":400,"text":"opacity 0.4","size":24,"opacity":0.4}]}

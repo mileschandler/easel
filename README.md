@@ -1,9 +1,9 @@
-# rexviz
+# easel
 
 Live, animated visuals for AI coding agents, in a terminal pane beside them.
 
 An agent describes a scene once (nodes, edges, behaviors) in a small declarative
-JSON protocol; rexviz animates it at 30–60 fps without the agent in the frame
+JSON protocol; easel animates it at 30–60 fps without the agent in the frame
 loop. Works in any modern terminal via Kitty graphics, Sixel or half-blocks, with
 Rex as the best-supported host.
 
@@ -15,10 +15,10 @@ Status: **M2 done** — scenes parse, validate, animate (spin, pulse, tween, fol
 
 | Crate | Role |
 |---|---|
-| `crates/rexviz-core` | Scene model, validation, animation clock, rasterizer. No I/O. |
-| `crates/rexviz-term` | Kitty, Sixel, half-block and text backends; input handling. |
-| `crates/rexviz-rex` | Rex integration: open, labels, OSC 7501/7577, control API. |
-| `crates/rexviz` | Binary: CLI, socket server, skill installer. |
+| `crates/easel-core` | Scene model, validation, animation clock, rasterizer. No I/O. |
+| `crates/easel-term` | Kitty, Sixel, half-block and text backends; input handling. |
+| `crates/easel-rex` | Rex integration: open, labels, OSC 7501/7577, control API. |
+| `crates/easel` | Binary: CLI, socket server, skill installer. |
 
 ## Build
 
@@ -27,12 +27,13 @@ Requires a recent stable Rust (developed on 1.100) (edition 2021, workspace inhe
 ```sh
 cargo build
 cargo test
-cargo run -p rexviz -- render examples/packets.json        # writes examples/packets.png
-cargo run -p rexviz -- render examples/packets.json --summary
-cargo run -p rexviz -- render examples/packets-live.jsonl --at 667          # one moment of a script
-cargo run -p rexviz -- render examples/packets-live.jsonl --frames 90 --size 640x360  # animated PNG
+cargo run -p easel -- render examples/packets.json        # writes examples/packets.png
+cargo run -p easel -- render examples/packets.json --summary
+cargo run -p easel -- render examples/packets-live.jsonl --at 0.66         # one moment of a script (seconds)
+cargo run -p easel -- render examples/packets-live.jsonl --frames 90 --size 640x360  # animated PNG
+cargo run -p easel-gfx --example showcase -- .                        # the Rust library on its own
 ```
 
-Golden images live in `crates/rexviz-core/tests/golden/`. After an intended rendering
-change, regenerate them with `REXVIZ_BLESS=1 cargo test -p rexviz-core --test golden`
+Golden images live in `crates/easel-scene/tests/golden/`. After an intended rendering
+change, regenerate them with `EASEL_BLESS=1 cargo test -p easel-scene --test golden`
 and look at the diffs before committing.

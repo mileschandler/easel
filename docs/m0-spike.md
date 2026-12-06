@@ -4,7 +4,7 @@
 
 Date: 2026-12-06 · Machine: Windows 11 Pro 10.0.26300
 
-How to reproduce: `cargo run --release -p rexviz-spike -- all --log out.jsonl` inside the
+How to reproduce: `cargo run --release -p easel-spike -- all --log out.jsonl` inside the
 terminal under test, and `... -- split` to test pane opening. Source: [spike/src/main.rs](../spike/src/main.rs).
 Raw results: [spike/results/](../spike/results/). Each item below was checked with screenshots
 taken during the run as well as the log.
@@ -76,7 +76,7 @@ Options for the Windows Terminal adapter (M5):
 - Accept MRU behaviour: when an agent runs inside the window the user is working in, that
   window is normally the most recent one.
 - Name windows: launch agent sessions with `wt -w <name>` and split with the same name.
-- Fall back to printing the `rexviz serve` command when the target is uncertain.
+- Fall back to printing the `easel serve` command when the target is uncertain.
 
 WezTerm has no such problem: `wezterm cli split-pane` uses `WEZTERM_PANE` and split the calling pane.
 

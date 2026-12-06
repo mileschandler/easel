@@ -1,5 +1,5 @@
 [package]
-name = "rexviz-spike"
+name = "easel-spike"
 description = "M0 spike: verify Kitty graphics, Sixel, half-blocks and pane splitting per terminal."
 version.workspace = true
 edition.workspace = true

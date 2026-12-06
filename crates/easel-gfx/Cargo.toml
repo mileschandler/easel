@@ -1,0 +1,14 @@
+[package]
+name = "easel-gfx"
+description = "A small 2D drawing and animation runtime: paths, gradients, text outlines, per-pixel shaders, keyframes, formulas and a retained stage you can sample at any time."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+keywords = ["graphics", "2d", "animation", "terminal", "vector"]
+categories = ["graphics", "rendering"]
+
+[dependencies]
+epaint_default_fonts = "0.38.0"
+svgtypes = "0.16.2"
+tiny-skia = "0.12.0"
+ttf-parser = "0.25.1"

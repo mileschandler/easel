@@ -1,0 +1,64 @@
+{"op":"scene","look":"pixel","background":"#0d0f18","nodes":[
+ {"id":"hdr","type":"rect","x":0,"y":0,"w":800,"h":36,"r":0,"fill":"#1b2033","stroke":"none","bevel":2},
+ {"id":"hdr-t","type":"text","x":16,"y":18,"text":"ORDERS-SERVICE","size":20,"align":"left","fill":"#ffd23f","shadow":[2,2]},
+ {"id":"hdr-m","type":"text","x":260,"y":18,"text":"· how it works","size":20,"align":"left","fill":"#8b93b0"},
+ {"id":"led","type":"circle","x":748,"y":18,"r":6,"fill":"#3ecf6e","stroke":"#0d0f18","width":2,"opacity":"=fract(t*0.8) < 0.6 ? 1 : 0.25"},
+ {"id":"led-t","type":"text","x":736,"y":18,"text":"LIVE","size":20,"align":"right","fill":"#3ecf6e"},
+
+ {"id":"p1","type":"rect","x":28,"y":58,"w":164,"h":152,"r":0,"notch":4,"fill":"#1b2033","stroke":"#3e4763","width":2,"shadow":[6,6]},
+ {"id":"p2","type":"rect","x":222,"y":58,"w":164,"h":152,"r":0,"notch":4,"fill":"#1b2033","stroke":"#3e4763","width":2,"shadow":[6,6]},
+ {"id":"p3","type":"rect","x":416,"y":58,"w":164,"h":152,"r":0,"notch":4,"fill":"#2a2410","stroke":"#ffd23f","width":2,"shadow":[6,6]},
+ {"id":"p4","type":"rect","x":610,"y":58,"w":164,"h":152,"r":0,"notch":4,"fill":"#1b2033","stroke":"#3e4763","width":2,"shadow":[6,6]},
+ {"id":"t1","type":"rect","x":28,"y":58,"w":164,"h":24,"r":0,"fill":"#3e4763","stroke":"none"},
+ {"id":"t2","type":"rect","x":222,"y":58,"w":164,"h":24,"r":0,"fill":"#3e4763","stroke":"none"},
+ {"id":"t3","type":"rect","x":416,"y":58,"w":164,"h":24,"r":0,"fill":"#ffd23f","stroke":"none"},
+ {"id":"t4","type":"rect","x":610,"y":58,"w":164,"h":24,"r":0,"fill":"#3e4763","stroke":"none"},
+ {"id":"l1","type":"text","x":40,"y":70,"text":"BROWSER","size":20,"align":"left","fill":"#e8ebf5"},
+ {"id":"l2","type":"text","x":234,"y":70,"text":"WORKER 2","size":20,"align":"left","fill":"#e8ebf5"},
+ {"id":"l3","type":"text","x":428,"y":70,"text":"ROW #101","size":20,"align":"left","fill":"#0d0f18"},
+ {"id":"l4","type":"text","x":622,"y":70,"text":"POSTGRES","size":20,"align":"left","fill":"#e8ebf5"},
+
+ {"id":"browser","type":"sprite","x":78,"y":96,"px":4,"colors":{"b":"#3e4763","r":"#ff4d5e","y":"#ffd23f","g":"#3ecf6e","w":"#0d0f18","l":"#6b7594","c":"#45d0e6"},"pixels":[
+  "bbbbbbbbbbbbbbbb","brbybgbbbbbbbbbb","bbbbbbbbbbbbbbbb","bwwwwwwwwwwwwwwb","bwccccccwwwwwwwb","bwwwwwwwwwwwwwwb",
+  "bwllllwlllllwwwb","bwwwwwwwwwwwwwwb","bwlllllllllwwwwb","bwwwwwwwwwwwwwwb","bwllwlllllllwwwb","bwwwwwwwwwwwwwwb","bbbbbbbbbbbbbbbb"]},
+ {"id":"robot","type":"sprite","x":280,"y":94,"px":4,"colors":{"a":"#3a7bff","m":"#8b93b0","d":"#3e4763","e":"#45d0e6","k":"#0d0f18"},"pixels":[
+  ".....aa.....",".....mm.....","..mmmmmmmm..",".mmmmmmmmmm.",".mmeemmeemm.",".mmeemmeemm.",".mmmmmmmmmm.",
+  ".mmmkkkkmmm.","..mmmmmmmm..","...dddddd...",".mmmmmmmmmm.","mm.mmmmmm.mm","...mm..mm...","...mm..mm..."]},
+ {"id":"lock","type":"sprite","x":474,"px":4,"y":"=96 - 2*floor(pingpong(t*2)*2)","colors":{"o":"#8a5a3c","y":"#ffd23f","k":"#0d0f18"},"pixels":[
+  "...oooooo...","..o......o..",".o........o.",".o........o.",".o........o.","oooooooooooo",
+  "oyyyyyyyyyyo","oyyyykkyyyyo","oyyyykkyyyyo","oyyyyykyyyyo","oyyyyyyyyyyo","oooooooooooo"]},
+ {"id":"db","type":"sprite","x":664,"y":96,"px":4,"colors":{"e":"#a9b1cc","s":"#3e4763","h":"#6b7594","g":"#3ecf6e"},"pixels":[
+  "..eeeeeeeeee..",".essssssssssse",".eeeeeeeeeeee.",".shhhhhhhhhhs.",".sssssssssgss.",".shhhhhhhhhhs.",
+  ".eeeeeeeeeeee.",".shhhhhhhhhhs.",".sssssssssgss.",".shhhhhhhhhhs.",".eeeeeeeeeeee.","..ssssssssss.."]},
+ {"id":"s1","type":"text","x":110,"y":190,"text":"socket open","size":20,"align":"center","fill":"#8b93b0"},
+ {"id":"s2","type":"text","x":304,"y":190,"text":"working…","size":20,"align":"center","fill":"#45d0e6"},
+ {"id":"s3","type":"text","x":498,"y":190,"text":"LOCKED","size":20,"align":"center","fill":"#ffd23f"},
+ {"id":"s4","type":"text","x":692,"y":190,"text":"8 rows","size":20,"align":"center","fill":"#8b93b0"},
+
+ {"id":"wire","type":"line","x":110,"y":236,"x2":692,"y2":236,"stroke":"#3e4763","width":2,"dash":[6,4],"dash_offset":"=-t*20"},
+ {"id":"pk","type":"rect","x":-5,"y":-5,"w":10,"h":10,"r":0,"fill":"#45d0e6","stroke":"none","shadow":[2,2],"follow":{"path":"M110 236 L692 236","duration":2.4},"spawn":{"rate":2,"life":2.4}},
+ {"id":"pk-t","type":"text","x":0,"y":-16,"text":"{id:101}","size":20,"align":"center","fill":"#45d0e6","follow":{"path":"M110 236 L692 236","duration":2.4},"spawn":{"rate":0.42,"life":2.4}},
+
+ {"id":"bar-l","type":"text","x":28,"y":276,"text":"PROGRESS","size":20,"align":"left","fill":"#8b93b0"},
+ {"id":"bar-bg","type":"rect","x":28,"y":290,"w":344,"h":24,"r":0,"fill":{"pattern":"dots","colors":["#11141f","#1f2436"],"size":4},"stroke":"#3e4763","width":2},
+ {"id":"bar","type":"rect","x":32,"y":294,"w":{"keys":[[0,0],[3,336,"steps(21)"]],"repeat":"forever"},"h":16,"r":0,"fill":"#3ecf6e","stroke":"none","bevel":2},
+
+ {"id":"q-l","type":"text","x":28,"y":336,"text":"QUEUE DEPTH","size":20,"align":"left","fill":"#8b93b0"},
+ {"id":"q1","type":"rect","x":28,"y":350,"w":40,"h":40,"r":0,"fill":{"pattern":"checker","colors":["#ff8a3d","#c8601f"],"size":4},"stroke":"#0d0f18","width":2,"shadow":[4,4]},
+ {"id":"q2","type":"rect","x":76,"y":350,"w":40,"h":40,"r":0,"fill":{"pattern":"stripes","colors":["#ffd23f","#c9a21f"],"size":4},"stroke":"#0d0f18","width":2,"shadow":[4,4]},
+ {"id":"q3","type":"rect","x":124,"y":350,"w":40,"h":40,"r":0,"fill":{"pattern":"hatch","colors":["#3a7bff","#1f4fb8"],"size":8},"stroke":"#0d0f18","width":2,"shadow":[4,4]},
+ {"id":"q4","type":"rect","x":172,"y":350,"w":40,"h":40,"r":0,"fill":{"pattern":"grid","colors":["#1b2033","#3e4763"],"size":8},"stroke":"#3e4763","width":2},
+ {"id":"q5","type":"rect","x":220,"y":350,"w":40,"h":40,"r":0,"fill":{"pattern":"grid","colors":["#1b2033","#3e4763"],"size":8},"stroke":"#3e4763","width":2},
+
+ {"id":"btn","type":"rect","x":276,"y":350,"w":96,"h":40,"r":0,"fill":"#ff4d5e","stroke":"#0d0f18","width":2,"bevel":3,"shadow":[4,4],"label":"RETRY","size":20},
+
+ {"id":"log","type":"rect","x":416,"y":262,"w":358,"h":128,"r":0,"notch":4,"fill":"#0a0c14","stroke":"#3e4763","width":2,"shadow":[6,6]},
+ {"id":"log1","type":"text","x":428,"y":280,"text":"> recv  {type:order,id:101}","size":20,"align":"left","fill":"#45d0e6"},
+ {"id":"log2","type":"text","x":428,"y":302,"text":"> job   #101 → worker 2","size":20,"align":"left","fill":"#e8ebf5"},
+ {"id":"log3","type":"text","x":428,"y":324,"text":"> lock  row #101  ✓","size":20,"align":"left","fill":"#ffd23f"},
+ {"id":"log4","type":"text","x":428,"y":346,"text":"> wait  worker 1 …","size":20,"align":"left","fill":"#ff4d5e"},
+ {"id":"cur","type":"rect","x":428,"y":360,"w":12,"h":16,"r":0,"fill":"#3ecf6e","stroke":"none","opacity":"=fract(t*1.5) < 0.5 ? 1 : 0"},
+
+ {"id":"cap","type":"rect","x":0,"y":412,"w":800,"h":38,"r":0,"fill":"#1b2033","stroke":"none","bevel":2},
+ {"id":"cap-t","type":"text","x":16,"y":431,"text":"worker 2 holds the lock on row #101, worker 1 waits its turn","size":20,"align":"left","fill":"#e8ebf5"}
+]}

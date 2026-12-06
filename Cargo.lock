@@ -162,6 +162,74 @@ dependencies = [
 ]
 
 [[package]]
+name = "easel"
+version = "0.0.1"
+dependencies = [
+ "easel-rex",
+ "easel-scene",
+ "easel-term",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "easel-core"
+version = "0.0.1"
+dependencies = [
+ "epaint_default_fonts",
+ "fontdue",
+ "resvg",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "svgtypes",
+]
+
+[[package]]
+name = "easel-gfx"
+version = "0.0.1"
+dependencies = [
+ "epaint_default_fonts",
+ "svgtypes",
+ "tiny-skia",
+ "ttf-parser",
+]
+
+[[package]]
+name = "easel-rex"
+version = "0.0.1"
+dependencies = [
+ "easel-scene",
+]
+
+[[package]]
+name = "easel-scene"
+version = "0.0.1"
+dependencies = [
+ "easel-gfx",
+ "epaint_default_fonts",
+ "resvg",
+ "serde_json",
+]
+
+[[package]]
+name = "easel-spike"
+version = "0.0.1"
+dependencies = [
+ "crossterm",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "easel-term"
+version = "0.0.1"
+dependencies = [
+ "crossterm",
+ "easel-gfx",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
 name = "epaint_default_fonts"
 version = "0.38.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -256,7 +324,7 @@ version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e796cb6894e6418daacea84b28dd4f98d3b32c74d5bb452ba1ecfbf5ad8e84ca"
 dependencies = [
- "hashbrown",
+ "hashbrown 0.15.5",
  "ttf-parser",
 ]
 
@@ -285,10 +353,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "hashbrown"
+version = "0.17.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
+
+[[package]]
 name = "imagesize"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65b27460c2c92b037f3f94c538ed9a3342f3fdf923606781629ccb35f82d042a"
+
+[[package]]
+name = "indexmap"
+version = "2.14.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
+dependencies = [
+ "equivalent",
+ "hashbrown 0.17.2",
+]
 
 [[package]]
 name = "itoa"
@@ -508,51 +592,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rexviz"
-version = "0.0.1"
-dependencies = [
- "png",
- "rexviz-core",
- "rexviz-rex",
- "rexviz-term",
-]
-
-[[package]]
-name = "rexviz-core"
-version = "0.0.1"
-dependencies = [
- "epaint_default_fonts",
- "fontdue",
- "resvg",
- "serde",
- "serde_json",
- "serde_path_to_error",
- "svgtypes",
-]
-
-[[package]]
-name = "rexviz-rex"
-version = "0.0.1"
-dependencies = [
- "rexviz-core",
-]
-
-[[package]]
-name = "rexviz-spike"
-version = "0.0.1"
-dependencies = [
- "crossterm",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "rexviz-term"
-version = "0.0.1"
-dependencies = [
- "rexviz-core",
-]
-
-[[package]]
 name = "rgb"
 version = "0.8.53"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -640,6 +679,8 @@ version = "1.0.154"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
 dependencies = [
+ "foldhash 0.2.0",
+ "indexmap",
  "itoa",
  "memchr",
  "serde",

@@ -1,0 +1,12 @@
+[package]
+name = "easel-scene"
+description = "The easel scene language: JSON scenes and ops compiled to easel-gfx stages. No I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+epaint_default_fonts = "0.38.0"
+resvg = { version = "0.50.0", default-features = false, features = ["text"] }
+easel-gfx = { path = "../easel-gfx" }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }

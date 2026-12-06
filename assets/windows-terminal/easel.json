@@ -1,0 +1,19 @@
+{
+  "profiles": [
+    {
+      "guid": "{dcd190b6-7995-57d9-9f4e-1ee938e073ab}",
+      "name": "easel",
+      "commandline": "cmd.exe",
+      "hidden": false,
+      "font": {
+        "face": "Cascadia Mono",
+        "size": 12,
+        "cellWidth": "0.625",
+        "cellHeight": "1.25"
+      },
+      "padding": "0",
+      "background": "#0d0f18",
+      "scrollbarState": "hidden"
+    }
+  ]
+}

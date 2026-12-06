@@ -1,4 +1,4 @@
-//! rexviz M0 spike.
+//! easel M0 spike.
 //!
 //! Answers the M0 questions from docs/HANDOFF.md for whatever terminal it runs in:
 //!   probe      what the terminal says it supports (DA1, Kitty graphics, sync output, sizes)
@@ -50,7 +50,7 @@ fn parse_args() -> Args {
             "--height" => a.height = val().parse().unwrap_or_else(|_| die("bad --height")),
             "--log" => a.log = val(),
             "-h" | "--help" => {
-                println!("usage: rexviz-spike [probe|kitty|sixel|halfblock|all|split] [--seconds S] [--fps F] [--hold S] [--width PX] [--height PX] [--log FILE]");
+                println!("usage: easel-spike [probe|kitty|sixel|halfblock|all|split] [--seconds S] [--fps F] [--hold S] [--width PX] [--height PX] [--log FILE]");
                 std::process::exit(0);
             }
             m if !m.starts_with('-') => a.mode = m.into(),
@@ -61,7 +61,7 @@ fn parse_args() -> Args {
 }
 
 fn die(msg: &str) -> ! {
-    eprintln!("rexviz-spike: {msg}");
+    eprintln!("easel-spike: {msg}");
     std::process::exit(2);
 }
 
@@ -317,7 +317,7 @@ fn run_backend(args: &Args, backend: &str) {
 
     let mut stdout = io::stdout().lock();
     let _ = write!(stdout, "{ESC}[?25l{ESC}[2J{ESC}[H");
-    let _ = write!(stdout, "rexviz-spike {backend}  {w}x{h}px  target {fps} fps  ({cols}x{rows} cells)");
+    let _ = write!(stdout, "easel-spike {backend}  {w}x{h}px  target {fps} fps  ({cols}x{rows} cells)");
     let _ = write!(stdout, "{ESC}[{origin_row};1H{ESC}7");
     let _ = stdout.flush();
 
@@ -361,7 +361,7 @@ fn run_backend(args: &Args, backend: &str) {
         let _ = stdout.write_all(kitty_delete().as_bytes());
     }
     let _ = write!(stdout, "{ESC}[2J{ESC}[H{ESC}[?25h");
-    let _ = writeln!(stdout, "rexviz-spike {backend}: cleaned up. Screen should be empty apart from this text.");
+    let _ = writeln!(stdout, "easel-spike {backend}: cleaned up. Screen should be empty apart from this text.");
     let _ = stdout.flush();
     drop(stdout);
 
@@ -496,7 +496,7 @@ fn find_t(s: &str, kind: &str) -> Option<(u32, u32)> {
 fn print_probe(p: &Probe) {
     let mut out = io::stdout().lock();
     let _ = write!(out, "{ESC}[2J{ESC}[H");
-    let _ = writeln!(out, "rexviz-spike probe");
+    let _ = writeln!(out, "easel-spike probe");
     let _ = writeln!(out, "  host env:     {}", host_env());
     let _ = writeln!(out, "  DA1:          {}", p.da1.as_deref().map(escape).unwrap_or("(no reply)".into()));
     let _ = writeln!(out, "  sixel (DA1 4): {}", p.sixel);

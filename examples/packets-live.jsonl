@@ -1,20 +1,14 @@
-// M2 golden script: the handoff's packet flow, plus every behavior.
+// Golden script: everything moves through general properties, nothing named.
 {"op":"scene","nodes":[
  {"id":"prod","type":"rect","x":40,"y":200,"w":120,"h":50,"label":"producer"},
- {"id":"q","type":"rect","x":300,"y":200,"w":120,"h":50,"label":"queue (0)"},
- {"id":"w1","type":"rect","x":600,"y":100,"w":120,"h":50,"label":"worker 1"},
+ {"id":"q","type":"rect","x":300,"y":200,"w":120,"h":50,"label":"=queue ({floor(t*10)})"},
+ {"id":"w1","type":"rect","x":600,"y":100,"w":120,"h":50,"label":"worker 1","scale":{"keys":[[0,1],[0.5,1.06,"in-out-sine"]],"repeat":"forever","alternate":true}},
  {"id":"w2","type":"rect","x":600,"y":300,"w":120,"h":50,"label":"worker 2"},
- {"id":"spinner","type":"rect","x":60,"y":360,"w":40,"h":40,"r":4,"fill":"accent","stroke":"none"},
- {"id":"earth","type":"globe","x":110,"y":80,"r":50},
- {"id":"job","type":"circle","x":0,"y":0,"r":7,"fill":"warn","stroke":"none"}],
- "edges":[["prod","q"],["q","w1"],["q","w2"]],
- "behaviors":[
-  {"on":"edge:prod->q","emit":{"rate":3,"shape":"square","size":4}},
-  {"on":"w1","pulse":{"period":1000,"min":0.4,"scale":0.06}},
-  {"on":"spinner","spin":{"rate":120}},
-  {"on":"earth","spin":{"rate":60}},
-  {"on":"job","follow":{"path":"M 200 400 C 300 340, 500 460, 560 400","ms":1500,"loop":true}}]}
-{"at":0,"op":"emit","on":"edge:q->w2","label":"pkt#412","ms":600,"then":{"flash":{"ms":500}}}
-{"at":300,"op":"emit","on":"edge:q->w1","label":"pkt#413","color":"warn","ms":600}
-{"at":500,"op":"behave","on":"q","tween":{"prop":"fill","to":"good","ms":800}}
-{"at":600,"op":"patch","id":"q","label":"queue (17)"}
+ {"id":"spinner","type":"rect","x":60,"y":360,"w":40,"h":40,"r":4,"fill":"accent","stroke":"none","rotate":"=t*120"},
+ {"id":"ring","type":"arc","x":200,"y":90,"r":40,"sweep":360,"stroke":"good","width":8,"trim":{"keys":[[0,0],[1.5,1,"out-cubic"]]}},
+ {"id":"flow","type":"rect","x":-4,"y":-4,"w":8,"h":8,"r":0,"fill":"accent","stroke":"none","z":1,"follow":{"path":"edge:prod->q","duration":0.8,"orient":true},"spawn":{"rate":3,"life":0.8}},
+ {"id":"job","type":"circle","x":0,"y":0,"r":7,"fill":"warn","stroke":"none","follow":{"path":"M 200 400 C 300 340, 500 460, 560 400","duration":1.5,"repeat":"forever"}}],
+ "edges":[["prod","q"],["q","w1"],["q","w2"]]}
+{"at":0,"op":"emit","on":"edge:q->w2","label":"pkt#412","duration":0.6,"then":[{"op":"animate","id":"w2","fill":"good","duration":0.25}]}
+{"at":0.3,"op":"emit","on":"edge:q->w1","label":"pkt#413","node":{"fill":"warn"},"duration":0.6}
+{"at":0.5,"op":"animate","id":"q","fill":"good","duration":0.8,"ease":"out-cubic"}

@@ -1,8 +1,0 @@
-{"op":"scene","nodes":[
- {"id":"a","type":"rect","x":40,"y":60,"w":140,"h":60,"label":"a"},
- {"id":"b","type":"circle","x":420,"y":90,"r":40,"label":"b"},
- {"id":"c","type":"rect","x":620,"y":300,"w":140,"h":60,"label":"c"},
- {"id":"d","type":"circle","x":180,"y":340,"r":50,"fill":"accent","label":"d"},
- {"id":"e","type":"text","x":420,"y":400,"text":"e (text)","align":"center"}],
- "edges":[["a","b"],{"from":"b","to":"c","label":"3 msg/s","stroke":"accent","width":3},
-  {"from":"c","to":"d","arrow":false,"stroke":"warn"},["d","a"],{"from":"b","to":"e","label":"plain"}]}

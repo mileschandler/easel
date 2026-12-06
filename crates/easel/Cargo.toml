@@ -1,0 +1,13 @@
+[package]
+name = "easel"
+description = "Live, animated visuals for AI coding agents in a terminal pane."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+easel-scene = { path = "../easel-scene" }
+easel-term = { path = "../easel-term" }
+easel-rex = { path = "../easel-rex" }
+png = "0.18"
+serde_json = "1.0.154"

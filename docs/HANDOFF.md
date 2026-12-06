@@ -1,10 +1,10 @@
-# rexviz — Agent Handoff: Rich-Display TUI for Rex
+# easel — Agent Handoff: Rich-Display TUI for Rex
 
 Dec 6, 2026 · Miles Chandler
 
 ## Mission and scope
 
-Build **rexviz**: a program that lets AI coding agents show live, animated visuals in a terminal pane beside them, in any modern terminal on macOS, Linux or Windows. Example: packets flowing from a producer through a queue into workers. The agent describes a scene once in a small declarative language. rexviz animates it at 30–60 fps without the agent in the frame loop.
+Build **easel**: a program that lets AI coding agents show live, animated visuals in a terminal pane beside them, in any modern terminal on macOS, Linux or Windows. Example: packets flowing from a producer through a queue into workers. The agent describes a scene once in a small declarative language. easel animates it at 30–60 fps without the agent in the frame loop.
 
 ### Users
 
@@ -13,12 +13,12 @@ Build **rexviz**: a program that lets AI coding agents show live, animated visua
 
 ### Design principles
 
-1. **Describe, don't draw frames.** Agents send scenes plus behaviors; rexviz owns time.
+1. **Describe, don't draw frames.** Agents send scenes plus behaviors; easel owns time.
 2. **Renderer-agnostic core.** Scene → RGBA frames. Output backends are swappable: Kitty graphics now, a native Rex block plugin later.
 3. **Cheap for agents.** A useful diagram should take about 10 lines. Static drawings can also come in as SVG, which models already write well.
 4. **Readable back.** Every scene has a plain-text summary so agents and logs can inspect state.
 
-**Host-agnostic.** rexviz is a normal terminal program. Rex is the best host, not a requirement: a thin host adapter handles opening a pane, and everything else works the same in Windows Terminal, WezTerm, kitty or tmux.
+**Host-agnostic.** easel is a normal terminal program. Rex is the best host, not a requirement: a thin host adapter handles opening a pane, and everything else works the same in Windows Terminal, WezTerm, kitty or tmux.
 
 ### Non-goals (v1)
 
@@ -29,18 +29,18 @@ Build **rexviz**: a program that lets AI coding agents show live, animated visua
 
 ## Rex context
 
-Rex is Superlogical's terminal plus multiplexer (Mitchell Hashimoto). Its server owns shells and streams the raw PTY bytes to every attached client. Each client (Mac, iOS) runs a full terminal emulator built on libghostty. Consequence for us: any Kitty graphics escape rexviz writes reaches every attached client, and each client decodes it itself.
+Rex is Superlogical's terminal plus multiplexer (Mitchell Hashimoto). Its server owns shells and streams the raw PTY bytes to every attached client. Each client (Mac, iOS) runs a full terminal emulator built on libghostty. Consequence for us: any Kitty graphics escape easel writes reaches every attached client, and each client decodes it itself.
 
-### Surfaces rexviz can use
+### Surfaces easel can use
 
-| Surface | What it gives rexviz | Status |
+| Surface | What it gives easel | Status |
 |---|---|---|
 | Kitty graphics protocol | Real pixels in a terminal block, including over remote connections | Supported (per community reports) |
 | CLI: `rex split`, `rex block new`, `rex send`, `rex capture` | Open the viz pane beside the agent | Documented |
 | Env: `REX_SESSION`, `REX_BLOCK` | Know which block is "here" | Documented |
 | Control API (`rex api call`, JSON `namespace.method`) | `session.new_split`, `session.new_layer` (floating), `session.set_block_label`, `target.resolve`, session event stream | Documented, revision 24 |
 | OSC 7501 Program Status | Show idle / working / blocked / done / error in Rex Activity | Documented |
-| OSC 7577 Program Resume | Re-run rexviz after a server restart | Documented, signed with `OSC7577_TOKEN` |
+| OSC 7577 Program Resume | Re-run easel after a server restart | Documented, signed with `OSC7577_TOKEN` |
 | Lua (`init.lua`, `rex do`) | Keybinding to toggle the viz pane; react to events | Documented, sandboxed |
 | Block plugins (`--block-dir`, `--block-plugin-reload`) | A native non-terminal block | Undocumented; protocol may change |
 
@@ -52,10 +52,10 @@ The core knows nothing about Rex or terminals; it turns scenes into RGBA frames.
 
 ### Suggested crate layout
 
-- `rexviz-core`: scene model, validation, animation clock, rasterizer. No I/O.
-- `rexviz-term`: Kitty, half-block and text backends; input handling.
-- `rexviz-rex`: open, labels, OSC 7501/7577, control API calls.
-- `rexviz` (binary): CLI, socket server, skill installer.
+- `easel-core`: scene model, validation, animation clock, rasterizer. No I/O.
+- `easel-term`: Kitty, half-block and text backends; input handling.
+- `easel-rex`: open, labels, OSC 7501/7577, control API calls.
+- `easel` (binary): CLI, socket server, skill installer.
 
 ## Scene protocol
 
@@ -65,7 +65,7 @@ Newline-delimited JSON over a Unix socket, one op per line. The CLI wraps it, so
 
 **Common props:** `x`, `y`, `w`, `h`, `r`, `fill`, `stroke`, `width`, `opacity`, `label`, `z`. Colors are hex or named theme tokens (`accent`, `good`, `warn`, `bad`, `muted`).
 
-### Behaviors (run by rexviz, not the agent)
+### Behaviors (run by easel, not the agent)
 
 | Behavior | Meaning |
 |---|---|
@@ -102,7 +102,7 @@ Newline-delimited JSON over a Unix socket, one op per line. The CLI wraps it, so
 {"op":"patch","id":"q","label":"queue (17)"}
 ```
 
-CLI equivalents: `rexviz push scene.json`, `rexviz emit q->w2 --label pkt#412`, `rexviz patch q label="queue (17)"`.
+CLI equivalents: `easel push scene.json`, `easel emit q->w2 --label pkt#412`, `easel patch q label="queue (17)"`.
 
 **Errors:** every op gets a one-line JSON reply (`{"ok":true}` or `{"ok":false,"error":"unknown node w9"}`) so agents can self-correct.
 
@@ -138,7 +138,7 @@ Every PTY byte goes to every attached client, including the phone over Tailscale
 
 ## Host adapters
 
-A host adapter answers one question: how do I open a pane beside the agent? `rexviz open` uses the first adapter that detects its host; everything else (socket, rendering, skill) is shared.
+A host adapter answers one question: how do I open a pane beside the agent? `easel open` uses the first adapter that detects its host; everything else (socket, rendering, skill) is shared.
 
 | Adapter | Detects | Opens a pane with | Default graphics |
 |---|---|---|---|
@@ -147,7 +147,7 @@ A host adapter answers one question: how do I open a pane beside the agent? `rex
 | Windows Terminal | `WT_SESSION` | `wt -w 0 split-pane` | Sixel |
 | kitty | `KITTY_WINDOW_ID` | `kitty @ launch --location=vsplit` (needs remote control on) | Kitty |
 | tmux | `TMUX` | `tmux split-window` | Half-blocks |
-| Fallback | none of the above | Prints the `rexviz serve` command for the user to run in a new tab | Auto-detect |
+| Fallback | none of the above | Prints the `easel serve` command for the user to run in a new tab | Auto-detect |
 
 **Windows notes.** Use named pipes for the socket on Windows and Unix sockets elsewhere, behind one abstraction (for example the `interprocess` crate). Build and test on Windows from M1; it is the primary dev platform until Rex ships a Windows client.
 
@@ -155,38 +155,38 @@ The Rex adapter adds extras on top of pane opening (status, resume, Lua, events)
 
 ## Rex adapter (optional extras)
 
-**Opening a viz pane.** `rexviz open [--float] [--label NAME]` does the Rex work so agents don't have to:
+**Opening a viz pane.** `easel open [--float] [--label NAME]` does the Rex work so agents don't have to:
 
 1. Read `REX_SESSION` and `REX_BLOCK` to find the calling agent's block.
 2. If a block labeled `viz:<agent block id>` already exists (`target.resolve`), reuse it.
-3. Otherwise create one: `session.new_split` beside the anchor block (default right, ratio 0.45), or `session.new_layer` with `--float`, running `rexviz serve --socket <path>`.
+3. Otherwise create one: `session.new_split` beside the anchor block (default right, ratio 0.45), or `session.new_layer` with `--float`, running `easel serve --socket <path>`.
 4. Label it with `session.set_block_label` and print the socket path.
 
 Use the control API via `rex api call`; fall back to `rex split -- …` if the API call fails. Never write to the agent's own PTY.
 
-**Status (OSC 7501).** `rexviz serve` reports `working` while animating, `idle` when static, and `error` on a bad scene. Respect the 4,096-byte cap per sequence.
+**Status (OSC 7501).** `easel serve` reports `working` while animating, `idle` when static, and `error` on a bad scene. Respect the 4,096-byte cap per sequence.
 
-**Resume (OSC 7577).** Register `rexviz serve --socket <path> --restore <scene file>` so the pane comes back after a server restart. Persist the last full scene to disk on every `scene` op. Document the `resume.trust` rule the user must add to `init.lua`.
+**Resume (OSC 7577).** Register `easel serve --socket <path> --restore <scene file>` so the pane comes back after a server restart. Persist the last full scene to disk on every `scene` op. Document the `resume.trust` rule the user must add to `init.lua`.
 
-**Lua.** Ship an optional `rexviz.lua` with: a keybinding to toggle or zoom the viz pane, and a `rex.action` to open one beside the focused block.
+**Lua.** Ship an optional `easel.lua` with: a keybinding to toggle or zoom the viz pane, and a `rex.action` to open one beside the focused block.
 
-**Events (stretch).** `rexviz watch` subscribes to session events (`block_event`, `block_closed`) and can drive a built-in "Rex overview" scene with no agent involved.
+**Events (stretch).** `easel watch` subscribes to session events (`block_event`, `block_closed`) and can drive a built-in "Rex overview" scene with no agent involved.
 
 **Input.** In the pane: `space` pause, `←`/`→` scrub, `tab` cycle nodes, `enter` show a node's details, `s` save snapshot, `q` quit.
 
 ## Agent skill
 
-Ship a skill so any agent in Rex knows rexviz exists and how to use it. Install with `rexviz skill install`, which writes to the same places Rex's own skill uses: `~/.claude/skills/rexviz/` for Claude Code and `~/.agents/skills/rexviz/` for Codex, OpenCode and Pi.
+Ship a skill so any agent in Rex knows easel exists and how to use it. Install with `easel skill install`, which writes to the same places Rex's own skill uses: `~/.claude/skills/easel/` for Claude Code and `~/.agents/skills/easel/` for Codex, OpenCode and Pi.
 
 `SKILL.md` must teach, in under ~150 lines:
 
 - When to visualize: data flow, architecture, queues and workers, progress across many tasks, geography. When not to: anything a sentence or a short table answers.
-- The 3-step loop: `rexviz open` → `rexviz push` a scene → `rexviz emit` / `patch` for live updates.
+- The 3-step loop: `easel open` → `easel push` a scene → `easel emit` / `patch` for live updates.
 - The primitive and behavior list, with two complete examples (packet flow, and a static SVG diagram).
 - Keep scenes under ~50 nodes; prefer behaviors over repeated patches; reuse the existing viz pane.
-- Use `rexviz summary` to check state and `rexviz snapshot` to look at the frame before telling the user.
+- Use `easel summary` to check state and `easel snapshot` to look at the frame before telling the user.
 
-Include a `rexviz --llms` command that prints the full protocol reference as Markdown, mirroring Rex's `/llms.txt` pattern.
+Include a `easel --llms` command that prints the full protocol reference as Markdown, mirroring Rex's `/llms.txt` pattern.
 
 ## Milestones
 
@@ -195,7 +195,7 @@ Build in this order. Each milestone ends with its acceptance checks passing and 
 ### M0 — Spike (verify assumptions first)
 
 - [x] On Windows: show a test image with Sixel in Windows Terminal; confirm replace-in-place and cleanup. *(WezTerm dropped as a requirement 2026-12-06; see DECISIONS and m0-spike.md.)*
-- [x] Confirm `wt -w 0 split-pane` can launch `rexviz serve` beside the current pane.
+- [x] Confirm `wt -w 0 split-pane` can launch `easel serve` beside the current pane.
 - [ ] Kitty graphics replace-in-place and cleanup on macOS (Ghostty or kitty), since Windows can't show Kitty images.
 - [ ] When Rex is available: repeat in a Rex pane on the Mac and iOS apps, and save `rex api call block_creator.list` and `rex server --help` output to `docs/rex-probe.md`.
 
@@ -218,18 +218,18 @@ Build in this order. Each milestone ends with its acceptance checks passing and 
 
 ### M4 — Socket + CLI
 
-- [ ] `rexviz serve`, `push`, `emit`, `patch`, `summary`, `snapshot`, with one-line JSON replies.
+- [ ] `easel serve`, `push`, `emit`, `patch`, `summary`, `snapshot`, with one-line JSON replies.
 - [ ] A 200-line scripted session from a fake agent runs with no dropped ops.
 
 ### M5 — Host adapters (Windows Terminal first, Rex when available)
 
-- [ ] `rexviz open` creates or reuses a labeled split or floating layer beside `REX_BLOCK`.
+- [ ] `easel open` creates or reuses a labeled split or floating layer beside `REX_BLOCK`.
 - [ ] OSC 7501 status shows in Rex Activity; OSC 7577 restores the last scene after a server restart.
-- [ ] Optional `rexviz.lua` toggle binding works.
+- [ ] Optional `easel.lua` toggle binding works.
 
 ### M6 — Agent skill + demos
 
-- [ ] `rexviz skill install` and `rexviz --llms`.
+- [ ] `easel skill install` and `easel --llms`.
 - [ ] Claude Code, given only the skill, produces a working packet-flow visualization from the prompt "show me how jobs move through the worker pool".
 - [ ] Demos: packet flow, spinning globe with markers, static SVG architecture diagram.
 
@@ -246,7 +246,7 @@ Build in this order. Each milestone ends with its acceptance checks passing and 
 | Can block plugins draw custom content on clients? | Decides whether M7 is possible at all | Ask in the Rex Discord; watch the "Block Plugins" docs page |
 | Block plugin protocol is undocumented | Building on it now risks breakage and empty blocks | Do not build M7 until documented |
 | Rex runs inside tmux for some users | Kitty graphics usually break under tmux | Detect `$TMUX`; force half-blocks |
-| Control API revision changes | `rexviz open` could break on upgrade | Pin to the revision from `rex api list`; fall back to the CLI |
+| Control API revision changes | `easel open` could break on upgrade | Pin to the revision from `rex api list`; fall back to the CLI |
 | Scene complexity from agents | Huge scenes hurt frame rate | Cap nodes (default 500) and particles (default 2,000); return an error, not a slowdown |
 
 **Preference to confirm with Miles before M3:** Rust is recommended for the stack. Switch only if he asks.

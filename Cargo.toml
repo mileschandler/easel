@@ -1,10 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/rexviz-core",
-    "crates/rexviz-term",
-    "crates/rexviz-rex",
-    "crates/rexviz",
+    "crates/easel-gfx",
+    "crates/easel-scene",
+    "crates/easel-core",
+    "crates/easel-term",
+    "crates/easel-rex",
+    "crates/easel",
     "spike",
 ]
 

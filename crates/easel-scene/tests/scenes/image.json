@@ -1,0 +1,6 @@
+{"op": "scene", "look": false,"nodes":[
+ {"id":"natural","type":"image","x":40,"y":40,"src":"checker.png"},
+ {"id":"scaled","type":"image","x":240,"y":40,"w":320,"h":160,"src":"checker.png"},
+ {"id":"faded","type":"image","x":600,"y":40,"w":160,"h":160,"src":"checker.png","opacity":0.4},
+ {"id":"missing","type":"image","x":40,"y":260,"w":160,"h":120,"src":"missing.png"},
+ {"id":"cap","type":"text","x":220,"y":320,"text":"missing.png draws a placeholder and a warning","fill":"muted","size":14}]}

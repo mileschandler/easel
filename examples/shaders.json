@@ -1,0 +1,7 @@
+{"op":"scene","nodes":[
+ {"id":"globe","type":"shader","x":160,"y":170,"r":120,
+  "hsl":["215", "0.6", "d > 1 ? 0 : 0.2 + 0.35*max(0, -0.5*cx - 0.5*cy + 0.7*sqrt(max(0, 1 - d*d))) + 0.4*(abs(sin(6*(atan2(cx, sqrt(max(0.0001, 1 - d*d))) + t*0.8))) < 0.08 || abs(sin(6*asin(clamp(cy, -1, 1)))) < 0.08)"],
+  "label":"globe: hsl formulas","size":13},
+ {"id":"heat","type":"shader","x":340,"y":50,"w":200,"h":240,"palette":["#0f1117","accent","warn","bad"],"value":"noise(u*4, v*4 + t)","label":"noise + palette"},
+ {"id":"plasma","type":"shader","x":580,"y":50,"w":180,"h":240,"rgb":["0.5+0.5*sin(x/17 + t)","0.5+0.5*sin(y/23 - t)","0.5+0.5*sin((x+y)/29)"],"alpha":"1 - v*0.6"},
+ {"id":"rings","type":"shader","x":160,"y":380,"r":50,"palette":["accent","#0000"],"value":"fract(d*4 - t)","rotate":0}]}

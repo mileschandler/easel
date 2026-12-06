@@ -1,6 +1,0 @@
-{"op":"scene","nodes":[
- {"id":"star","type":"path","x":120,"y":130,"d":"M 0 -90 L 21 -29 L 86 -28 L 34 11 L 53 73 L 0 36 L -53 73 L -34 11 L -86 -28 L -21 -29 Z","fill":"warn","stroke":"none"},
- {"id":"wave","type":"path","x":260,"y":120,"d":"M0 0 C 40 -80, 80 80, 120 0 S 200 -80, 240 0","stroke":"accent","width":4},
- {"id":"arc","type":"path","x":580,"y":140,"d":"M -80 0 A 80 80 0 0 1 80 0","stroke":"good","width":6},
- {"id":"rel","type":"path","x":80,"y":300,"d":"m0 0 h120 v80 h-120 z m30 20 h60 v40 h-60 z","fill":"bad","stroke":"fg","width":2},
- {"id":"quad","type":"path","x":300,"y":380,"d":"M0 0 Q 100 -160 200 0 T 400 0","stroke":"fg","width":3,"opacity":0.7}]}

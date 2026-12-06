@@ -1,0 +1,189 @@
+// Camera centre is (400, 209): the bars cover the top 24 and bottom 56 px.
+// Explainer: how an orders service with websockets and row locks works.
+// Hand-written with today's scene language, as an experiment (see docs/EXPERIMENT-explainer.md).
+// World is 1600x900 inside the "cam" group; the camera is cam's x, y and scale:
+//   to centre world point P at zoom s:  x = 400 - s*Px,  y = 209 - s*Py.
+// Play it: easel play examples/explainer.jsonl
+{"op":"scene","nodes":[
+ {"id":"cam","type":"group","x":0,"y":0,"scale":0.5,"children":[
+  {"id":"dots","type":"circle","copies":1400,"x":"=mod(i, 50)*32 + 16","y":"=floor(i/50)*32 + 16","r":1.2,"fill":"#1c2230","stroke":"none"},
+
+  {"id":"wire-c1","type":"path","d":"M260 235 C350 235 350 400 440 400","fill":"none","stroke":"#2f4a6e","width":3},
+  {"id":"wire-c2","type":"path","d":"M260 450 L440 450","fill":"none","stroke":"#2f4a6e","width":3},
+  {"id":"wire-c3","type":"path","d":"M260 665 C350 665 350 500 440 500","fill":"none","stroke":"#2f4a6e","width":3},
+  {"id":"wire-gq","type":"path","d":"M680 450 L780 450","fill":"none","stroke":"#2a3142","width":2},
+  {"id":"wire-q1","type":"path","d":"M1000 450 C1050 450 1050 235 1100 235","fill":"none","stroke":"#2a3142","width":2},
+  {"id":"wire-q2","type":"path","d":"M1000 450 L1100 450","fill":"none","stroke":"#2a3142","width":2},
+  {"id":"wire-q3","type":"path","d":"M1000 450 C1050 450 1050 665 1100 665","fill":"none","stroke":"#2a3142","width":2},
+  {"id":"wire-1d","type":"path","d":"M1300 235 L1400 235","fill":"none","stroke":"#2a3142","width":2},
+  {"id":"wire-2d","type":"path","d":"M1300 450 L1400 450","fill":"none","stroke":"#2a3142","width":2},
+  {"id":"wire-3d","type":"path","d":"M1300 665 L1400 665","fill":"none","stroke":"#2a3142","width":2},
+
+  {"id":"c1","type":"rect","x":60,"y":180,"w":200,"h":110,"r":0,"fill":"surface","stroke":"muted","width":2,"label":"browser 1","size":16},
+  {"id":"c2","type":"rect","x":60,"y":395,"w":200,"h":110,"r":0,"fill":"surface","stroke":"muted","width":2,"label":"browser 2","size":16},
+  {"id":"c3","type":"rect","x":60,"y":610,"w":200,"h":110,"r":0,"fill":"surface","stroke":"muted","width":2,"label":"browser 3","size":16},
+
+  {"id":"gw","type":"rect","x":440,"y":300,"w":240,"h":300,"r":0,"fill":"surface","stroke":"muted","width":2,"label":"ws gateway","size":18},
+
+  {"id":"q-title","type":"text","x":890,"y":382,"text":"job queue","size":15,"align":"center","fill":"muted"},
+  {"id":"q","type":"rect","x":780,"y":400,"w":220,"h":100,"r":0,"fill":"surface","stroke":"muted","width":2},
+  {"id":"s1","type":"rect","x":792,"y":420,"w":34,"h":60,"r":0,"fill":"bg","stroke":"#2a3142","width":1,"label":" ","size":11},
+  {"id":"s2","type":"rect","x":834,"y":420,"w":34,"h":60,"r":0,"fill":"bg","stroke":"#2a3142","width":1,"label":" ","size":11},
+  {"id":"s3","type":"rect","x":876,"y":420,"w":34,"h":60,"r":0,"fill":"bg","stroke":"#2a3142","width":1,"label":" ","size":11},
+  {"id":"s4","type":"rect","x":918,"y":420,"w":34,"h":60,"r":0,"fill":"bg","stroke":"#2a3142","width":1,"label":" ","size":11},
+  {"id":"s5","type":"rect","x":960,"y":420,"w":34,"h":60,"r":0,"fill":"bg","stroke":"#2a3142","width":1,"label":" ","size":11},
+
+  {"id":"w1","type":"rect","x":1100,"y":180,"w":200,"h":110,"r":0,"fill":"surface","stroke":"muted","width":2,"label":"worker 1 · idle","size":15,"opacity":0.55},
+  {"id":"w2","type":"rect","x":1100,"y":395,"w":200,"h":110,"r":0,"fill":"surface","stroke":"muted","width":2,"label":"worker 2 · idle","size":15,"opacity":0.55},
+  {"id":"w3","type":"rect","x":1100,"y":610,"w":200,"h":110,"r":0,"fill":"surface","stroke":"muted","width":2,"label":"worker 3 · idle","size":15,"opacity":0.55},
+  {"id":"z1","type":"text","x":1282,"y":198,"text":"z z z","size":12,"fill":"muted","opacity":"=0.3 + 0.7*pingpong(t*0.7)"},
+  {"id":"z2","type":"text","x":1282,"y":413,"text":"z z z","size":12,"fill":"muted","opacity":"=0.3 + 0.7*pingpong(t*0.7 + 0.3)"},
+  {"id":"z3","type":"text","x":1282,"y":628,"text":"z z z","size":12,"fill":"muted","opacity":"=0.3 + 0.7*pingpong(t*0.7 + 0.6)"},
+  {"id":"w2track","type":"rect","x":1115,"y":484,"w":170,"h":6,"r":0,"fill":"#2a3142","stroke":"none"},
+  {"id":"w2bar","type":"rect","x":1115,"y":484,"w":0.01,"h":6,"r":0,"fill":"accent","stroke":"none"},
+
+  {"id":"db","type":"rect","x":1400,"y":180,"w":190,"h":540,"r":0,"fill":"surface","stroke":"muted","width":2},
+  {"id":"db-title","type":"text","x":1495,"y":208,"text":"postgres · orders","size":14,"align":"center","fill":"muted"},
+  {"id":"r101","type":"rect","x":1412,"y":240,"w":166,"h":50,"r":0,"fill":"#161b26","stroke":"#2a3142","width":1,"label":"#101","size":14},
+  {"id":"r102","type":"rect","x":1412,"y":298,"w":166,"h":50,"r":0,"fill":"#161b26","stroke":"#2a3142","width":1,"label":"#102","size":14},
+  {"id":"r103","type":"rect","x":1412,"y":356,"w":166,"h":50,"r":0,"fill":"#161b26","stroke":"#2a3142","width":1,"label":"#103","size":14},
+  {"id":"r104","type":"rect","x":1412,"y":414,"w":166,"h":50,"r":0,"fill":"#161b26","stroke":"#2a3142","width":1,"label":"#104","size":14},
+  {"id":"r105","type":"rect","x":1412,"y":472,"w":166,"h":50,"r":0,"fill":"#161b26","stroke":"#2a3142","width":1,"label":"#105","size":14},
+  {"id":"r106","type":"rect","x":1412,"y":530,"w":166,"h":50,"r":0,"fill":"#161b26","stroke":"#2a3142","width":1,"label":"#106","size":14},
+  {"id":"r107","type":"rect","x":1412,"y":588,"w":166,"h":50,"r":0,"fill":"#161b26","stroke":"#2a3142","width":1,"label":"#107","size":14},
+  {"id":"r108","type":"rect","x":1412,"y":646,"w":166,"h":50,"r":0,"fill":"#161b26","stroke":"#2a3142","width":1,"label":"#108","size":14}
+ ]},
+
+ {"id":"hud-top","type":"rect","x":0,"y":0,"w":800,"h":24,"r":0,"fill":"surface","stroke":"none","z":10},
+ {"id":"hud-title","type":"text","x":12,"y":12,"text":"easel ─── orders-service ─── how it works","size":11,"align":"left","fill":"muted","z":11},
+ {"id":"hud-bar","type":"rect","x":0,"y":394,"w":800,"h":56,"r":0,"fill":"surface","stroke":"none","z":10},
+ {"id":"hud-rule","type":"line","x":0,"y":394,"x2":800,"y2":394,"stroke":"#2a3142","width":1,"z":11},
+ {"id":"cap","type":"text","x":20,"y":422,"text":" ","size":14,"align":"left","fill":"fg","z":11},
+ {"id":"cover","type":"group","x":800,"y":422,"z":12,"children":[
+  {"id":"cover-bg","type":"rect","x":0,"y":-14,"w":820,"h":28,"r":0,"fill":"surface","stroke":"none"},
+  {"id":"cursor","type":"rect","x":0,"y":-9,"w":8,"h":18,"r":0,"fill":"accent","stroke":"none","opacity":"=fract(t*1.6) < 0.5 ? 1 : 0"}]},
+ {"id":"step","type":"text","x":784,"y":12,"text":"[0/5]","size":11,"align":"right","fill":"accent","z":13}
+]}
+
+// ---- beat 0: the whole system
+{"at":0.4,"op":"patch","id":"cap","text":"your orders service: browsers, a websocket gateway, a queue, workers, postgres"}
+{"at":0.4,"op":"patch","id":"cover","x":{"keys":[[0,20],[2.4,800,"steps(80)"]]}}
+
+// ---- beat 1: websockets
+{"at":3.5,"op":"animate","id":"cam","x":-128,"y":-303,"scale":1.6,"duration":2,"ease":"in-out-cubic"}
+{"at":4.2,"op":"patch","id":"step","text":"[1/5]"}
+{"at":4.2,"op":"patch","id":"cap","text":"1 · each browser keeps one websocket open to the gateway; messages stream both ways"}
+{"at":4.2,"op":"patch","id":"cover","x":{"keys":[[0,20],[2.6,800,"steps(84)"]]}}
+{"at":5.6,"op":"add","parent":"cam","id":"m1","type":"group","end":2.4,"follow":{"path":"M260 235 C350 235 350 400 440 400","duration":2.4,"ease":"linear"},"children":[
+  {"id":"m1d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"accent","stroke":"none"},
+  {"id":"m1t","type":"text","x":0,"y":-20,"text":"{\"type\":\"order\",\"id\":101}","size":12,"align":"center","fill":"fg"}]}
+{"at":8.0,"op":"patch","id":"gw","stroke":{"keys":[[0,"accent"],[0.6,"muted"]]}}
+{"at":6.6,"op":"add","parent":"cam","id":"m2","type":"group","end":2.0,"follow":{"path":"M260 450 L440 450","duration":2.0,"ease":"linear"},"children":[
+  {"id":"m2d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"accent","stroke":"none"},
+  {"id":"m2t","type":"text","x":0,"y":-20,"text":"{\"type\":\"refund\",\"id\":101}","size":12,"align":"center","fill":"fg"}]}
+{"at":8.3,"op":"add","parent":"cam","id":"m3","type":"group","end":2.4,"follow":{"path":"M440 400 C350 400 350 235 260 235","duration":2.4,"ease":"linear"},"children":[
+  {"id":"m3d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"good","stroke":"none"},
+  {"id":"m3t","type":"text","x":0,"y":-20,"text":"{\"ack\":101}","size":12,"align":"center","fill":"good"}]}
+
+// ---- beat 2: gateway -> queue
+{"at":10.8,"op":"animate","id":"cam","x":-392,"y":-286,"scale":1.1,"duration":1.8,"ease":"in-out-cubic"}
+{"at":11.4,"op":"patch","id":"step","text":"[2/5]"}
+{"at":11.4,"op":"patch","id":"cap","text":"2 · the gateway checks each message and pushes a job onto the queue"}
+{"at":11.4,"op":"patch","id":"cover","x":{"keys":[[0,20],[2.2,800,"steps(68)"]]}}
+{"at":12.8,"op":"add","parent":"cam","id":"j1","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none","end":0.9,"follow":{"path":"M680 450 L800 450","duration":0.9,"ease":"in-out-sine"}}
+{"at":13.7,"op":"patch","id":"s1","fill":"warn","label":"101","size":10}
+{"at":13.5,"op":"add","parent":"cam","id":"j2","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none","end":0.9,"follow":{"path":"M680 450 L842 450","duration":0.9,"ease":"in-out-sine"}}
+{"at":14.4,"op":"patch","id":"s2","fill":"warn","label":"101","size":10}
+{"at":14.2,"op":"add","parent":"cam","id":"j3","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none","end":0.9,"follow":{"path":"M680 450 L884 450","duration":0.9,"ease":"in-out-sine"}}
+{"at":15.1,"op":"patch","id":"s3","fill":"warn","label":"107","size":10}
+
+// ---- beat 3: workers wake up
+{"at":16.0,"op":"animate","id":"cam","x":-375,"y":-97,"scale":0.68,"duration":1.8,"ease":"in-out-cubic"}
+{"at":16.6,"op":"patch","id":"step","text":"[3/5]"}
+{"at":16.6,"op":"patch","id":"cap","text":"3 · workers sleep until there is work, then wake up and take a job"}
+{"at":16.6,"op":"patch","id":"cover","x":{"keys":[[0,20],[2.2,800,"steps(66)"]]}}
+{"at":18.4,"op":"patch","id":"s1","fill":"bg","label":" "}
+{"at":18.4,"op":"add","parent":"cam","id":"k1","type":"group","end":1.0,"follow":{"path":"M1000 450 L1100 450","duration":1.0,"ease":"in-out-sine"},"children":[
+  {"id":"k1d","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none"},
+  {"id":"k1t","type":"text","x":0,"y":-20,"text":"order #101","size":12,"align":"center","fill":"warn"}]}
+{"at":19.4,"op":"remove","id":"z2"}
+{"at":19.4,"op":"animate","id":"w2","opacity":1,"duration":0.4}
+{"at":19.4,"op":"patch","id":"w2","stroke":"accent","label":"worker 2 · order #101","scale":{"keys":[[0,1],[0.15,1.04,"out-quad"],[0.4,1,"in-out-sine"]]}}
+{"at":19.4,"op":"patch","id":"s2","fill":"bg","label":" "}
+{"at":19.4,"op":"add","parent":"cam","id":"k2","type":"group","end":1.2,"follow":{"path":"M1000 450 C1050 450 1050 235 1100 235","duration":1.2,"ease":"in-out-sine"},"children":[
+  {"id":"k2d","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none"},
+  {"id":"k2t","type":"text","x":0,"y":-20,"text":"refund #101","size":12,"align":"center","fill":"warn"}]}
+{"at":20.6,"op":"remove","id":"z1"}
+{"at":20.6,"op":"animate","id":"w1","opacity":1,"duration":0.4}
+{"at":20.6,"op":"patch","id":"w1","stroke":"accent","label":"worker 1 · refund #101"}
+{"at":20.4,"op":"patch","id":"s3","fill":"bg","label":" "}
+{"at":20.4,"op":"add","parent":"cam","id":"k3","type":"group","end":1.2,"follow":{"path":"M1000 450 C1050 450 1050 665 1100 665","duration":1.2,"ease":"in-out-sine"},"children":[
+  {"id":"k3d","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none"},
+  {"id":"k3t","type":"text","x":0,"y":-20,"text":"order #107","size":12,"align":"center","fill":"warn"}]}
+{"at":21.6,"op":"remove","id":"z3"}
+{"at":21.6,"op":"animate","id":"w3","opacity":1,"duration":0.4}
+{"at":21.6,"op":"patch","id":"w3","stroke":"accent","label":"worker 3 · order #107"}
+
+// ---- beat 4: row locks
+{"at":22.8,"op":"animate","id":"cam","x":-1085,"y":-176,"scale":1.1,"duration":2,"ease":"in-out-cubic"}
+{"at":23.4,"op":"patch","id":"step","text":"[4/5]"}
+{"at":23.4,"op":"patch","id":"cap","text":"4 · before changing an order, a worker locks its row in postgres"}
+{"at":23.4,"op":"patch","id":"cover","x":{"keys":[[0,20],[2.2,800,"steps(64)"]]}}
+{"at":25.0,"op":"add","parent":"cam","id":"q2","type":"group","end":1.6,"follow":{"path":"M1300 450 C1350 450 1360 265 1420 265","duration":1.6,"ease":"in-out-sine"},"children":[
+  {"id":"q2d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"accent","stroke":"none"},
+  {"id":"q2t","type":"text","x":0,"y":-20,"text":"SELECT … FOR UPDATE","size":12,"align":"center","fill":"accent"}]}
+{"at":26.6,"op":"add","parent":"cam","id":"lock2","type":"group","x":1560,"y":268,"scale":{"keys":[[0,1.8],[0.3,1,"out-back"]]},"children":[
+  {"id":"lock2-arc","type":"arc","x":0,"y":-4,"r":6,"from":-180,"sweep":180,"stroke":"warn","width":2.5},
+  {"id":"lock2-body","type":"rect","x":-9,"y":-4,"w":18,"h":14,"r":2,"fill":"warn","stroke":"none"}]}
+{"at":26.6,"op":"patch","id":"r101","fill":"#3a2f12","stroke":"warn","label":"#101 · w2"}
+{"at":26.6,"op":"patch","id":"w2","label":"worker 2 · has lock"}
+{"at":27.4,"op":"add","parent":"cam","id":"q1","type":"group","end":1.3,"follow":{"path":"M1300 235 C1340 235 1360 265 1402 265","duration":1.3,"ease":"in-out-sine"},"children":[
+  {"id":"q1d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"accent","stroke":"none"},
+  {"id":"q1t","type":"text","x":0,"y":-20,"text":"SELECT … FOR UPDATE","size":12,"align":"center","fill":"accent"}]}
+{"at":28.7,"op":"add","parent":"cam","id":"wait1","type":"rect","x":1396,"y":259,"w":12,"h":12,"r":0,"fill":"bad","stroke":"none","opacity":"=0.35 + 0.65*pingpong(t*1.5)"}
+{"at":28.7,"op":"patch","id":"w1","stroke":"bad","label":"worker 1 · waiting…"}
+{"at":28.9,"op":"patch","id":"cap","text":"  ↳ worker 1 wants row #101 too, so postgres makes it wait its turn"}
+{"at":28.9,"op":"patch","id":"cover","x":{"keys":[[0,20],[2.2,800,"steps(66)"]]}}
+{"at":29.2,"op":"animate","id":"w2bar","w":170,"duration":3.2,"ease":"linear"}
+{"at":32.4,"op":"add","parent":"cam","id":"c2m","type":"group","end":1.2,"follow":{"path":"M1300 450 C1350 450 1360 265 1420 265","duration":1.2,"ease":"in-out-sine"},"children":[
+  {"id":"c2d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"good","stroke":"none"},
+  {"id":"c2t","type":"text","x":0,"y":-20,"text":"COMMIT","size":12,"align":"center","fill":"good"}]}
+{"at":33.6,"op":"remove","id":"lock2"}
+{"at":33.6,"op":"patch","id":"r101","fill":"#16301f","stroke":"good","label":"#101 · paid"}
+{"at":33.6,"op":"patch","id":"w2","stroke":"good","label":"worker 2 · done"}
+{"at":34.1,"op":"remove","id":"wait1"}
+{"at":34.1,"op":"add","parent":"cam","id":"lock1","type":"group","x":1560,"y":268,"scale":{"keys":[[0,1.8],[0.3,1,"out-back"]]},"children":[
+  {"id":"lock1-arc","type":"arc","x":0,"y":-4,"r":6,"from":-180,"sweep":180,"stroke":"warn","width":2.5},
+  {"id":"lock1-body","type":"rect","x":-9,"y":-4,"w":18,"h":14,"r":2,"fill":"warn","stroke":"none"}]}
+{"at":34.1,"op":"patch","id":"r101","fill":"#3a2f12","stroke":"warn","label":"#101 · w1"}
+{"at":34.1,"op":"patch","id":"w1","stroke":"accent","label":"worker 1 · has lock"}
+{"at":34.3,"op":"patch","id":"cap","text":"  ↳ COMMIT releases the lock; worker 1 goes next and sees the paid order"}
+{"at":34.3,"op":"patch","id":"cover","x":{"keys":[[0,20],[2.2,800,"steps(70)"]]}}
+{"at":36.6,"op":"add","parent":"cam","id":"c1m","type":"group","end":1.0,"follow":{"path":"M1300 235 C1340 235 1360 265 1402 265","duration":1.0,"ease":"in-out-sine"},"children":[
+  {"id":"c1d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"good","stroke":"none"},
+  {"id":"c1t","type":"text","x":0,"y":-20,"text":"COMMIT","size":12,"align":"center","fill":"good"}]}
+{"at":37.6,"op":"remove","id":"lock1"}
+{"at":37.6,"op":"patch","id":"r101","fill":"#16301f","stroke":"good","label":"#101 · refunded"}
+{"at":37.6,"op":"patch","id":"w1","stroke":"good","label":"worker 1 · done"}
+
+// ---- beat 5: everything at once
+{"at":38.6,"op":"animate","id":"cam","x":0,"y":0,"scale":0.5,"duration":2.4,"ease":"in-out-cubic"}
+{"at":39.2,"op":"patch","id":"step","text":"[5/5]"}
+{"at":39.2,"op":"patch","id":"cap","text":"5 · all together: sockets stream in, the queue absorbs bursts, locks keep workers apart"}
+{"at":39.2,"op":"patch","id":"cover","x":{"keys":[[0,20],[2.6,800,"steps(86)"]]}}
+{"at":39.2,"op":"patch","id":"w1","stroke":"accent","label":"worker 1 · busy"}
+{"at":39.2,"op":"patch","id":"w2","stroke":"accent","label":"worker 2 · busy"}
+{"at":39.2,"op":"patch","id":"w3","stroke":"accent","label":"worker 3 · busy"}
+{"at":40.0,"op":"add","parent":"cam","id":"f-c1","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"accent","stroke":"none","follow":{"path":"M260 235 C350 235 350 400 440 400","duration":1.4},"spawn":{"rate":1.6,"life":1.4}}
+{"at":40.3,"op":"add","parent":"cam","id":"f-c2","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"accent","stroke":"none","follow":{"path":"M260 450 L440 450","duration":1.2},"spawn":{"rate":2.2,"life":1.2}}
+{"at":40.1,"op":"add","parent":"cam","id":"f-c3","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"accent","stroke":"none","follow":{"path":"M260 665 C350 665 350 500 440 500","duration":1.4},"spawn":{"rate":1.3,"life":1.4}}
+{"at":40.6,"op":"add","parent":"cam","id":"f-gq","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none","follow":{"path":"M680 450 L780 450","duration":0.6},"spawn":{"rate":5,"life":0.6}}
+{"at":40.8,"op":"add","parent":"cam","id":"f-q1","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none","follow":{"path":"M1000 450 C1050 450 1050 235 1100 235","duration":0.9},"spawn":{"rate":1.6,"life":0.9}}
+{"at":41.0,"op":"add","parent":"cam","id":"f-q2","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none","follow":{"path":"M1000 450 L1100 450","duration":0.7},"spawn":{"rate":1.7,"life":0.7}}
+{"at":41.2,"op":"add","parent":"cam","id":"f-q3","type":"rect","x":-8,"y":-8,"w":16,"h":16,"r":0,"fill":"warn","stroke":"none","follow":{"path":"M1000 450 C1050 450 1050 665 1100 665","duration":0.9},"spawn":{"rate":1.6,"life":0.9}}
+{"at":41.5,"op":"add","parent":"cam","id":"f-1d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"good","stroke":"none","follow":{"path":"M1300 235 L1400 235","duration":0.6},"spawn":{"rate":1.6,"life":0.6}}
+{"at":41.7,"op":"add","parent":"cam","id":"f-2d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"good","stroke":"none","follow":{"path":"M1300 450 L1400 450","duration":0.6},"spawn":{"rate":1.7,"life":0.6}}
+{"at":41.9,"op":"add","parent":"cam","id":"f-3d","type":"rect","x":-6,"y":-6,"w":12,"h":12,"r":0,"fill":"good","stroke":"none","follow":{"path":"M1300 665 L1400 665","duration":0.6},"spawn":{"rate":1.6,"life":0.6}}
+{"at":41.5,"op":"patch","id":"r104","fill":{"keys":[[0,"#161b26"],[0.5,"#3a2f12"],[1.5,"#3a2f12"],[2,"#161b26"]],"repeat":"forever","delay":0.3}}
+{"at":41.5,"op":"patch","id":"r107","fill":{"keys":[[0,"#161b26"],[0.5,"#3a2f12"],[1.2,"#3a2f12"],[1.7,"#161b26"]],"repeat":"forever","delay":1.1}}
+{"at":41.5,"op":"patch","id":"r102","fill":{"keys":[[0,"#161b26"],[0.5,"#3a2f12"],[1.0,"#3a2f12"],[1.5,"#161b26"]],"repeat":"forever","delay":0.7}}

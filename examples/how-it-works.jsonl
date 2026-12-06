@@ -1,0 +1,34 @@
+// How easel works: an agent's op travels to the viewer and becomes pixels.
+// Play it: easel play examples/how-it-works.jsonl   (r replays)
+{"op":"scene","nodes":[
+ {"id":"title","type":"text","x":400,"y":28,"text":"how easel works","size":20,"align":"center","fill":"fg"},
+ {"id":"agent","type":"rect","x":15,"y":80,"w":110,"h":54,"label":"agent"},
+ {"id":"send","type":"rect","x":235,"y":80,"w":120,"h":54,"label":"easel send"},
+ {"id":"play","type":"rect","x":465,"y":80,"w":120,"h":54,"label":"easel play"},
+ {"id":"screen","type":"rect","x":675,"y":80,"w":110,"h":54,"label":"terminal"},
+ {"id":"scene","type":"rect","x":130,"y":290,"w":160,"h":54,"label":"easel-scene"},
+ {"id":"gfx","type":"rect","x":320,"y":290,"w":160,"h":54,"label":"easel-gfx"},
+ {"id":"term","type":"rect","x":510,"y":290,"w":160,"h":54,"label":"easel-term"},
+ {"id":"n1","type":"text","x":210,"y":362,"text":"ops -> scene -> stage","size":11,"align":"center","fill":"muted"},
+ {"id":"n2","type":"text","x":400,"y":362,"text":"animate + draw pixels","size":11,"align":"center","fill":"muted"},
+ {"id":"n3","type":"text","x":590,"y":362,"text":"sixel / kitty / blocks","size":11,"align":"center","fill":"muted"},
+ {"id":"cap","type":"text","x":400,"y":420,"text":" ","size":13,"align":"center","fill":"accent"}],
+ "edges":[{"from":"agent","to":"send","label":"JSON op"},{"from":"send","to":"play","label":"TCP + token"},
+  {"from":"play","to":"scene"},["scene","gfx"],["gfx","term"],{"from":"term","to":"screen","label":"escape codes"}]}
+{"at":1.5,"op":"patch","id":"cap","text":"1. the agent writes a JSON op"}
+{"at":1.5,"op":"patch","id":"agent","fill":"accent"}
+{"at":3,"op":"emit","on":"edge:agent->send","duration":1,"then":[{"op":"patch","id":"send","fill":"accent"},{"op":"patch","id":"agent","fill":"surface"}]}
+{"at":3,"op":"patch","id":"cap","text":"2. easel send finds the viewer and connects"}
+{"at":5,"op":"emit","on":"edge:send->play","duration":1,"then":[{"op":"patch","id":"play","fill":"accent"},{"op":"patch","id":"send","fill":"surface"}]}
+{"at":5,"op":"patch","id":"cap","text":"3. the viewer gets it over 127.0.0.1"}
+{"at":7,"op":"emit","on":"edge:play->scene","duration":1,"then":[{"op":"patch","id":"scene","fill":"good"},{"op":"patch","id":"play","fill":"surface"}]}
+{"at":7,"op":"patch","id":"cap","text":"4. easel-scene applies the op and compiles the scene"}
+{"at":9.2,"op":"emit","on":"edge:scene->gfx","duration":0.8,"then":[{"op":"patch","id":"gfx","fill":"good"}]}
+{"at":9.2,"op":"patch","id":"cap","text":"5. easel-gfx animates and renders a frame"}
+{"at":11.2,"op":"emit","on":"edge:gfx->term","duration":0.8,"then":[{"op":"patch","id":"term","fill":"good"}]}
+{"at":11.2,"op":"patch","id":"cap","text":"6. easel-term encodes it for this terminal"}
+{"at":13.2,"op":"emit","on":"edge:term->screen","duration":1,"then":[{"op":"patch","id":"screen","fill":"good"}]}
+{"at":13.2,"op":"patch","id":"cap","text":"7. you see it, 15 times a second"}
+{"at":16,"op":"add","id":"tick1","type":"circle","x":0,"y":0,"r":4,"fill":"accent","stroke":"none","z":2,"follow":{"path":"edge:gfx->term","duration":0.6},"spawn":{"rate":4,"life":0.6}}
+{"at":16,"op":"add","id":"tick2","type":"circle","x":0,"y":0,"r":4,"fill":"accent","stroke":"none","z":2,"follow":{"path":"edge:term->screen","duration":0.8},"spawn":{"rate":4,"life":0.8}}
+{"at":16,"op":"patch","id":"cap","text":"every frame: gfx -> term -> screen   (r replays, q quits)"}

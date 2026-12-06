@@ -1,0 +1,9 @@
+[package]
+name = "easel-rex"
+description = "Rex host integration: open, labels, OSC 7501/7577, control API calls."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+easel-scene = { path = "../easel-scene" }

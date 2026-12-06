@@ -1,0 +1,8 @@
+{"op": "scene", "look": false,"nodes":[
+ {"id":"a","type":"circle","x":120,"y":120,"r":70,"label":"default"},
+ {"id":"b","type":"circle","x":300,"y":120,"r":50,"fill":"good","stroke":"none","label":"good"},
+ {"id":"c","type":"circle","x":440,"y":120,"r":30,"fill":"none","stroke":"accent","width":6},
+ {"id":"d","type":"circle","x":600,"y":120,"r":80,"fill":"#ffffff","label":"light","size":20},
+ {"id":"e","type":"circle","x":200,"y":330,"r":90,"fill":"bad","opacity":0.6},
+ {"id":"f","type":"circle","x":290,"y":330,"r":90,"fill":"accent","opacity":0.6},
+ {"id":"tiny","type":"circle","x":600,"y":340,"r":3,"fill":"warn","stroke":"none"}]}
