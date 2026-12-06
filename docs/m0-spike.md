@@ -1,5 +1,7 @@
 # M0 spike results (Windows)
 
+> WezTerm was dropped as a requirement after this run (see DECISIONS.md). Its results are kept for reference.
+
 Date: 2026-12-06 · Machine: Windows 11 Pro 10.0.26300
 
 How to reproduce: `cargo run --release -p rexviz-spike -- all --log out.jsonl` inside the
@@ -80,9 +82,9 @@ WezTerm has no such problem: `wezterm cli split-pane` uses `WEZTERM_PANE` and sp
 
 ## M0 checklist status
 
-- [x] Kitty graphics in WezTerm on Windows: **does not work** in local panes (ConPTY). Cleanup untestable.
+- [x] ~~Kitty graphics in WezTerm on Windows~~ (no longer required): does not work in local panes (ConPTY).
 - [x] Sixel in Windows Terminal: works, replaces in place, cleans up.
 - [x] `wt -w 0 split-pane` launches the spike beside a pane (with the window-targeting caveat).
-- [x] `wezterm cli split-pane` launches the spike beside the calling pane.
+- [x] ~~`wezterm cli split-pane`~~ (no longer required): works, splits the calling pane.
 - [ ] Kitty graphics replace-in-place and cleanup in a terminal that receives the bytes directly (macOS/Linux, Ghostty).
 - [ ] Rex on the Mac and iOS apps, and `docs/rex-probe.md`.

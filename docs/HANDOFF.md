@@ -143,7 +143,7 @@ A host adapter answers one question: how do I open a pane beside the agent? `rex
 | Adapter | Detects | Opens a pane with | Default graphics |
 |---|---|---|---|
 | Rex | `REX_SESSION` | Control API `session.new_split` / `new_layer` | Kitty |
-| WezTerm | `WEZTERM_PANE` | `wezterm cli split-pane` | Kitty |
+| WezTerm *(optional, not a requirement; see DECISIONS)* | `WEZTERM_PANE` | `wezterm cli split-pane` | Kitty (half-blocks on Windows) |
 | Windows Terminal | `WT_SESSION` | `wt -w 0 split-pane` | Sixel |
 | kitty | `KITTY_WINDOW_ID` | `kitty @ launch --location=vsplit` (needs remote control on) | Kitty |
 | tmux | `TMUX` | `tmux split-window` | Half-blocks |
@@ -194,8 +194,9 @@ Build in this order. Each milestone ends with its acceptance checks passing and 
 
 ### M0 — Spike (verify assumptions first)
 
-- [ ] On Windows: show a test image with Kitty graphics in WezTerm and with Sixel in Windows Terminal; confirm replace-in-place and cleanup.
-- [ ] Confirm `wt -w 0 split-pane` and `wezterm cli split-pane` can launch `rexviz serve` beside the current pane.
+- [x] On Windows: show a test image with Sixel in Windows Terminal; confirm replace-in-place and cleanup. *(WezTerm dropped as a requirement 2026-12-06; see DECISIONS and m0-spike.md.)*
+- [x] Confirm `wt -w 0 split-pane` can launch `rexviz serve` beside the current pane.
+- [ ] Kitty graphics replace-in-place and cleanup on macOS (Ghostty or kitty), since Windows can't show Kitty images.
 - [ ] When Rex is available: repeat in a Rex pane on the Mac and iOS apps, and save `rex api call block_creator.list` and `rex server --help` output to `docs/rex-probe.md`.
 
 ### M1 — Core renderer
@@ -220,7 +221,7 @@ Build in this order. Each milestone ends with its acceptance checks passing and 
 - [ ] `rexviz serve`, `push`, `emit`, `patch`, `summary`, `snapshot`, with one-line JSON replies.
 - [ ] A 200-line scripted session from a fake agent runs with no dropped ops.
 
-### M5 — Host adapters (Windows Terminal and WezTerm first, Rex when available)
+### M5 — Host adapters (Windows Terminal first, Rex when available)
 
 - [ ] `rexviz open` creates or reuses a labeled split or floating layer beside `REX_BLOCK`.
 - [ ] OSC 7501 status shows in Rex Activity; OSC 7577 restores the last scene after a server restart.
