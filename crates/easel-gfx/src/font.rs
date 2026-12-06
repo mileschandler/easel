@@ -123,7 +123,6 @@ impl Font {
         let face = ttf_parser::Face::parse(&bytes, index).map_err(|e| format!("font: {e}"))?;
         let upem = face.units_per_em() as f32;
         let (ascent, descent) = (face.ascender() as f32 / upem, -(face.descender() as f32) / upem);
-        drop(face);
         Ok(Font(Arc::new(FontData { bytes, index, ascent, descent, upem, glyphs: Mutex::new(HashMap::new()), pixel: false })))
     }
 

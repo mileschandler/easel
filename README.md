@@ -2,23 +2,33 @@
 
 Live, animated visuals for AI coding agents, in a terminal pane beside them.
 
-An agent describes a scene once (nodes, edges, behaviors) in a small declarative
-JSON protocol; easel animates it at 30–60 fps without the agent in the frame
-loop. Works in any modern terminal via Kitty graphics, Sixel or half-blocks, with
-Rex as the best-supported host.
+An agent describes a scene in a small JSON language (nodes with animatable properties,
+keyframes, formulas, shaders) and streams changes to it; easel draws it as fine-grained
+pixel art at 15–30 fps without the agent in the frame loop. Any terminal works: Kitty
+graphics, Sixel, or true-colour half-blocks.
 
-Status: **M2 done** — scenes parse, validate, animate (spin, pulse, tween, follow, emit, flash) and render to PNG or animated PNG. No terminal output or socket yet. The full design and milestones are in
-[docs/HANDOFF.md](docs/HANDOFF.md); decisions are logged in
-[docs/DECISIONS.md](docs/DECISIONS.md).
+Status: rendering, the scene language, the live viewer (`easel play` / `easel send`) and
+Windows Terminal setup work. Next: opening a pane for the agent (`easel open`), the
+agent skill, and Ghostty. Decisions are logged in [docs/DECISIONS.md](docs/DECISIONS.md);
+the original design is [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Layout
 
-| Crate | Role |
-|---|---|
-| `crates/easel-core` | Scene model, validation, animation clock, rasterizer. No I/O. |
-| `crates/easel-term` | Kitty, Sixel, half-block and text backends; input handling. |
-| `crates/easel-rex` | Rex integration: open, labels, OSC 7501/7577, control API. |
-| `crates/easel` | Binary: CLI, socket server, skill installer. |
+Each layer only knows the one below it.
+
+| Crate | Role | Knows about |
+|---|---|---|
+| `crates/easel-gfx` | 2D drawing and animation runtime: a `Stage` of nodes rendered at any moment `t` to RGBA, plus looks (pixel grain, palettes). | pixels only |
+| `crates/easel-scene` | The scene language: JSON scenes and ops compiled to a `Stage`. | easel-gfx |
+| `crates/easel-term` | Show frames in a terminal over the TTY: probe what it can draw, encode Kitty / Sixel / half-blocks, keys. Protocols, never terminal brands. | easel-gfx |
+| `crates/easel-host` | Integration with specific terminal applications: setup (Windows Terminal profile) and, later, opening panes. | nothing |
+| `crates/easel` | The `easel` command: `render`, `play`, `send`, `setup`. | all of the above |
+
+**Adding a terminal (e.g. Ghostty).** Ghostty speaks Kitty graphics, which `easel-term`
+already detects and draws. Work that is Ghostty-specific goes in `easel-host` (a `Host`
+variant and module: how to open a split; no profile is needed). Protocol work that
+benefits every Kitty terminal (shared-memory transmission, HiDPI sizing) goes in
+`easel-term` (`encode.rs`, `probe.rs`).
 
 ## Build
 
@@ -28,6 +38,7 @@ Requires a recent stable Rust (developed on 1.100) (edition 2021, workspace inhe
 cargo build
 cargo test
 cargo run -p easel -- render examples/packets.json        # writes examples/packets.png
+cargo run -p easel -- play examples/gfx-explained.jsonl    # live in this terminal (q quits)
 cargo run -p easel -- render examples/packets.json --summary
 cargo run -p easel -- render examples/packets-live.jsonl --at 0.66         # one moment of a script (seconds)
 cargo run -p easel -- render examples/packets-live.jsonl --frames 90 --size 640x360  # animated PNG

@@ -411,7 +411,7 @@ impl PatternKind {
             PatternKind::Stripes => (((x + y) / s).floor() as i64).rem_euclid(2) == 1,
             PatternKind::Lines => fy >= 0.75,
             PatternKind::Hatch => ((x + y) / s).rem_euclid(1.0) < 0.25,
-            PatternKind::Dots => fx >= 0.25 && fx < 0.75 && fy >= 0.25 && fy < 0.75,
+            PatternKind::Dots => (0.25..0.75).contains(&fx) && (0.25..0.75).contains(&fy),
             PatternKind::Grid => fx < 0.25 || fy < 0.25,
         }
     }

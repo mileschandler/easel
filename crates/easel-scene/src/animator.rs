@@ -347,7 +347,7 @@ impl Animator {
                 self.pending.push((self.clock + after, op.clone()));
                 Ok(())
             }
-            _ => Err(Error(format!("emit: each \"then\" item must be an op object, like {{\"op\":\"patch\",\"id\":\"q\",\"label\":\"done\"}}"))),
+            _ => Err(Error("emit: each \"then\" item must be an op object, like {\"op\":\"patch\",\"id\":\"q\",\"label\":\"done\"}".to_string())),
         }
     }
 

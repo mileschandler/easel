@@ -56,7 +56,7 @@ pub fn num(v: &Value, what: &str) -> Result<Anim<f32>, String> {
                 }
             }))
         }
-        Value::Object(o) if o.contains_key("keys") => keys(o, what, |v, w| number(v, w)).map(Anim::Keys),
+        Value::Object(o) if o.contains_key("keys") => keys(o, what, number).map(Anim::Keys),
         _ => Err(format!("\"{what}\" must be {NUM_FORMS}")),
     }
 }

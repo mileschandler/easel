@@ -48,7 +48,7 @@ pub fn quantize(rgba: &[u8]) -> (Vec<[u8; 3]>, Vec<u8>) {
     let key = |p: &[u8]| ((p[0] as usize >> 3) << 10) | ((p[1] as usize >> 3) << 5) | (p[2] as usize >> 3);
     let mut count = vec![0u32; 1 << 15];
     let mut sum = vec![[0u32; 3]; 1 << 15];
-    for p in rgba.chunks_exact(4) {
+    for p in rgba.as_chunks::<4>().0 {
         let k = key(p);
         count[k] += 1;
         for c in 0..3 {
@@ -78,7 +78,7 @@ pub fn quantize(rgba: &[u8]) -> (Vec<[u8; 3]>, Vec<u8>) {
                 .unwrap_or(0)
         };
     }
-    let idx = rgba.chunks_exact(4).map(|p| map[key(p)]).collect();
+    let idx = rgba.as_chunks::<4>().0.iter().map(|p| map[key(p)]).collect();
     (pal, idx)
 }
 

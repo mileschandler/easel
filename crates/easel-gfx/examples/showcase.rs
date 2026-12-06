@@ -4,7 +4,6 @@
 //!
 //! `cargo run -p easel-gfx --example showcase -- out_dir` writes frames as PNGs.
 
-use std::f32::consts::PI;
 
 use easel_gfx::*;
 

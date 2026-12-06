@@ -3,12 +3,16 @@
 //! Show [`easel_gfx::Canvas`] frames in a terminal.
 //!
 //! * [`Terminal::open`] switches to the alternate screen, reads keys raw, and asks the
-//!   terminal what it can draw ([`Caps`]).
+//!   terminal what it can draw ([`probe`], giving [`Caps`]).
 //! * [`Terminal::draw`] sends a frame with the best backend: Kitty graphics, Sixel, or
 //!   true-colour half-blocks (works almost everywhere; only changed cells are sent).
 //! * Dropping the [`Terminal`] restores the screen.
 //!
-//! On Windows, Windows Terminal 1.22+ shows Sixel; other hosts fall back to half-blocks.
+//! This crate speaks graphics *protocols* over the TTY and never asks which terminal
+//! application it is in: Windows Terminal (Sixel), Ghostty and kitty (Kitty graphics) and
+//! everything else (half-blocks) all go through the same code. Per-application setup and
+//! pane opening live in `easel-host`. Layout: [`probe`] (what can it draw), [`encode`]
+//! (frames to escape sequences), `console` (OS console modes), this file (the session).
 
 use std::fmt::Write as _;
 use std::io::{self, Read, Write};
@@ -19,6 +23,9 @@ use easel_gfx::Canvas;
 
 mod console;
 pub mod encode;
+pub mod probe;
+
+pub use probe::Caps;
 
 const ESC: &str = "\x1b";
 const SYNC_ON: &str = "\x1b[?2026h";
@@ -27,7 +34,7 @@ const SYNC_OFF: &str = "\x1b[?2026l";
 /// How frames are drawn.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Backend {
-    /// Kitty graphics protocol (kitty, Ghostty, WezTerm on Unix, Rex).
+    /// Kitty graphics protocol (kitty, Ghostty, WezTerm on Unix).
     Kitty,
     /// Sixel (Windows Terminal, foot, mlterm, xterm -ti 340, ...).
     Sixel,
@@ -52,37 +59,6 @@ impl Backend {
             Backend::Kitty => "kitty",
             Backend::Sixel => "sixel",
             Backend::HalfBlock => "halfblock",
-        }
-    }
-}
-
-/// What the terminal said it supports.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Caps {
-    /// Kitty graphics answered.
-    pub kitty: bool,
-    /// Sixel advertised (DA1 attribute 4).
-    pub sixel: bool,
-    /// Size of one cell in pixels, if reported.
-    pub cell_px: Option<(u32, u32)>,
-    /// Size of the whole text area in pixels when asked, if reported.
-    pub area_px: Option<(u32, u32)>,
-    /// Exact cell size in pixels, from the text area and the cell count when asked (cells
-    /// can be a fraction of a pixel). Stays right after a resize.
-    pub cell_exact: Option<(f32, f32)>,
-    /// The terminal answered at all (DA1) before the timeout.
-    pub answered: bool,
-}
-
-impl Caps {
-    /// The best backend these capabilities allow.
-    pub fn best(&self) -> Backend {
-        if self.kitty {
-            Backend::Kitty
-        } else if self.sixel {
-            Backend::Sixel
-        } else {
-            Backend::HalfBlock
         }
     }
 }
@@ -159,37 +135,19 @@ impl Terminal {
         self.backend
     }
 
-    /// Ask what the terminal supports. Ends with DA1, which every terminal answers.
+    /// Ask what the terminal supports (see [`probe`]).
     fn probe(&mut self) -> io::Result<Caps> {
-        let q = concat!(
-            "\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\", // kitty graphics query
-            "\x1b[16t",                                   // cell size in pixels
-            "\x1b[14t",                                   // text area size in pixels
-            "\x1b[c",                                     // DA1
-        );
-        self.out.write_all(q.as_bytes())?;
+        self.out.write_all(probe::QUERY.as_bytes())?;
         self.out.flush()?;
         let deadline = Instant::now() + Duration::from_millis(1500);
         let mut bytes = Vec::new();
-        let mut caps = Caps::default();
         while let Ok(b) = self.input.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
             bytes.push(b);
-            let s = String::from_utf8_lossy(&bytes);
-            if let Some(da) = find_da1(&s) {
-                caps.answered = true;
-                caps.sixel = da.trim_start_matches("\x1b[?").trim_end_matches('c').split(';').any(|x| x == "4");
+            if probe::complete(&String::from_utf8_lossy(&bytes)) {
                 break;
             }
         }
-        let s = String::from_utf8_lossy(&bytes);
-        caps.kitty = s.contains("_Gi=31;OK");
-        caps.cell_px = find_t(&s, "6;").map(|(h, w)| (w, h)).filter(|(w, h)| *w > 0 && *h > 0);
-        caps.area_px = find_t(&s, "4;").map(|(h, w)| (w, h)).filter(|(w, h)| *w > 0 && *h > 0);
-        if let (Some((aw, ah)), Ok((cols, rows))) = (caps.area_px, crossterm::terminal::size()) {
-            if cols > 0 && rows > 0 {
-                caps.cell_exact = Some((aw as f32 / cols as f32, ah as f32 / rows as f32));
-            }
-        }
+        let caps = probe::parse(&String::from_utf8_lossy(&bytes), crossterm::terminal::size().ok());
         // clear anything the replies printed
         write!(self.out, "{ESC}[2J{ESC}[H")?;
         Ok(caps)
@@ -286,35 +244,5 @@ impl Drop for Terminal {
         }
         let _ = write!(self.out, "{ESC}[0m{ESC}[2J{ESC}[?25h{ESC}[?1049l");
         let _ = self.out.flush();
-    }
-}
-
-/// Find the DA1 reply ("ESC [ ? digits;... c") among other replies with the same prefix.
-fn find_da1(s: &str) -> Option<String> {
-    s.match_indices("\x1b[?").find_map(|(i, _)| {
-        let rest = &s[i..];
-        let end = rest[3..].find(|c: char| !(c.is_ascii_digit() || c == ';'))? + 3;
-        (rest.as_bytes()[end] == b'c').then(|| rest[..=end].to_string())
-    })
-}
-
-/// Parse an XTWINOPS reply "ESC [ <kind> h ; w t" into (h, w).
-fn find_t(s: &str, kind: &str) -> Option<(u32, u32)> {
-    let i = s.find(&format!("\x1b[{kind}"))?;
-    let rest = &s[i + 2 + kind.len()..];
-    let end = rest.find('t')?;
-    let mut it = rest[..end].split(';').map(|x| x.parse::<u32>().ok());
-    Some((it.next()??, it.next()??))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_replies() {
-        assert_eq!(find_da1("\x1b[6;20;10t\x1b[?61;4;6c").as_deref(), Some("\x1b[?61;4;6c"));
-        assert_eq!(find_t("\x1b[6;20;10t", "6;"), Some((20, 10)));
-        assert_eq!(Caps { sixel: true, ..Default::default() }.best(), Backend::Sixel);
     }
 }

@@ -1,7 +1,8 @@
-//! easel binary: CLI, socket server and skill installer.
+//! easel binary: the command line.
 //!
-//! So far: `render` turns a scene or op script into a PNG at any moment, or into an
-//! animated PNG; `play` shows it live in the terminal and takes ops from `send`.
+//! `render` turns a scene or op script into a PNG at any moment, or into an animated PNG;
+//! `play` shows it live in the terminal and takes ops from `send` (see `live`); `setup`
+//! prepares the terminal application (see `easel-host`).
 
 use std::fs::File;
 use std::io::BufWriter;
@@ -11,6 +12,7 @@ use std::time::{Duration, Instant};
 
 use easel_scene::gfx::Canvas;
 use easel_scene::{Animator, Assets, Reply, Script};
+use easel_host::Host;
 use easel_term::{Backend, Key, Terminal};
 
 mod live;
@@ -36,9 +38,9 @@ const USAGE: &str = "usage:
       one or more ops; with no arguments (or \"-\") ops are read from stdin.
       Exits non-zero if any op failed.
   easel setup [--remove]
-      Windows Terminal: add (or remove) a \"easel\" profile whose cells are exactly
-      10x20 pixels, so Sixel frames show 1:1 instead of being resampled (blurred).
-      Open it with: wt -p easel
+      Set up the terminal application (or undo it). Windows Terminal: adds an
+      \"easel\" profile whose cells are exactly 10x20 pixels, so Sixel frames show
+      1:1 instead of being resampled (blurred). Open it with: wt -p easel
   easel --version";
 
 /// Image sources are paths relative to the scene file's folder (or absolute).
@@ -52,31 +54,20 @@ impl Assets for FsAssets {
     }
 }
 
-/// The Windows Terminal profile fragment (see `easel setup`).
-const WT_FRAGMENT: &str = include_str!("../../../assets/windows-terminal/easel.json");
-
-/// Install or remove the Windows Terminal profile fragment. Windows Terminal reads
-/// fragments when it starts, so its windows must all be closed for a change to show.
+/// Set up (or with `--remove`, undo) the terminal application easel draws in.
 fn setup(args: &[String]) -> Result<String, String> {
     let remove = match args {
         [] => false,
         [a] if a == "--remove" => true,
         _ => return Err("setup takes no arguments except --remove".into()),
     };
-    let base = std::env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA is not set (setup is for Windows Terminal on Windows)")?;
-    let dir = PathBuf::from(base).join("Microsoft").join("Windows Terminal").join("Fragments").join("easel");
-    let file = dir.join("easel.json");
+    let host = Host::detect()
+        .or_else(Host::default_for_platform)
+        .ok_or("this terminal needs no setup (easel only sets up Windows Terminal so far)")?;
     if remove {
-        match std::fs::remove_dir_all(&dir) {
-            Ok(()) => Ok(format!("removed {}", dir.display())),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok("no easel profile to remove".into()),
-            Err(e) => Err(format!("{}: {e}", dir.display())),
-        }
+        host.remove()
     } else {
-        std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        std::fs::write(&file, WT_FRAGMENT).map_err(|e| format!("{}: {e}", file.display()))?;
-        Ok(format!("wrote {}
-close every Windows Terminal window, then open the viewer with: wt -p easel", file.display()))
+        host.setup()
     }
 }
 

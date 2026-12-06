@@ -52,6 +52,8 @@ The core knows nothing about Rex or terminals; it turns scenes into RGBA frames.
 
 ### Suggested crate layout
 
+*(Superseded: the current layout is in the README, and changes are logged in DECISIONS.md.)*
+
 - `easel-core`: scene model, validation, animation clock, rasterizer. No I/O.
 - `easel-term`: Kitty, half-block and text backends; input handling.
 - `easel-rex`: open, labels, OSC 7501/7577, control API calls.

@@ -1,0 +1,8 @@
+[package]
+name = "easel-host"
+description = "Integration with specific terminal applications (setup, and later opening panes): Windows Terminal today."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

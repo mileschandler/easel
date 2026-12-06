@@ -3,11 +3,9 @@ resolver = "2"
 members = [
     "crates/easel-gfx",
     "crates/easel-scene",
-    "crates/easel-core",
     "crates/easel-term",
-    "crates/easel-rex",
+    "crates/easel-host",
     "crates/easel",
-    "spike",
 ]
 
 [workspace.package]
