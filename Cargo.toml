@@ -5,6 +5,7 @@ members = [
     "crates/rexviz-term",
     "crates/rexviz-rex",
     "crates/rexviz",
+    "spike",
 ]
 
 [workspace.package]
