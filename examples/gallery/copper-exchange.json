@@ -1,0 +1,1105 @@
+{
+  "op": "scene",
+  "canvas": [
+    240,
+    144
+  ],
+  "background": "#15192d",
+  "look": {
+    "pixel": 144,
+    "font": "pixel"
+  },
+  "nodes": [
+    {
+      "id": "backdrop",
+      "type": "image",
+      "src": "copper-exchange.png",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 144
+    },
+    {
+      "id": "cache-read-0",
+      "type": "sprite",
+      "x": -2,
+      "y": -2,
+      "px": 1,
+      "pixels": [
+        "..A..",
+        ".ABAA",
+        "AAAA.",
+        ".AAA."
+      ],
+      "colors": {
+        "A": "#9de0c4",
+        "B": "#fff4cd"
+      },
+      "follow": {
+        "path": "M27 61 L58 48 L89 35 L120 22",
+        "progress": "=mod(t+0,4.7)/4.7"
+      }
+    },
+    {
+      "id": "cache-read-1",
+      "type": "sprite",
+      "x": -2,
+      "y": -2,
+      "px": 1,
+      "pixels": [
+        "..A..",
+        ".ABAA",
+        "AAAA.",
+        ".AAA."
+      ],
+      "colors": {
+        "A": "#9de0c4",
+        "B": "#fff4cd"
+      },
+      "follow": {
+        "path": "M27 61 L58 48 L89 35 L120 22",
+        "progress": "=mod(t+1.51,4.7)/4.7"
+      }
+    },
+    {
+      "id": "cache-read-2",
+      "type": "sprite",
+      "x": -2,
+      "y": -2,
+      "px": 1,
+      "pixels": [
+        "..A..",
+        ".ABAA",
+        "AAAA.",
+        ".AAA."
+      ],
+      "colors": {
+        "A": "#9de0c4",
+        "B": "#fff4cd"
+      },
+      "follow": {
+        "path": "M27 61 L58 48 L89 35 L120 22",
+        "progress": "=mod(t+3.04,4.7)/4.7"
+      }
+    },
+    {
+      "id": "write-0",
+      "type": "sprite",
+      "x": -2,
+      "y": -2,
+      "px": 1,
+      "pixels": [
+        "..A..",
+        ".ABAA",
+        "AAAA.",
+        ".AAA."
+      ],
+      "colors": {
+        "A": "#c6a4df",
+        "B": "#fff4cd"
+      },
+      "follow": {
+        "path": "M27 61 L58 48 L89 61 L120 48 L151 35 L182 48 L213 61",
+        "progress": "=mod(t+0.45,7.7)/7.7"
+      }
+    },
+    {
+      "id": "write-1",
+      "type": "sprite",
+      "x": -2,
+      "y": -2,
+      "px": 1,
+      "pixels": [
+        "..A..",
+        ".ABAA",
+        "AAAA.",
+        ".AAA."
+      ],
+      "colors": {
+        "A": "#c6a4df",
+        "B": "#fff4cd"
+      },
+      "follow": {
+        "path": "M27 61 L58 48 L89 61 L120 48 L151 35 L182 48 L213 61",
+        "progress": "=mod(t+2.35,7.7)/7.7"
+      }
+    },
+    {
+      "id": "job-0",
+      "type": "sprite",
+      "x": -2,
+      "y": -2,
+      "px": 1,
+      "pixels": [
+        "..A..",
+        ".ABAA",
+        "AAAA.",
+        ".AAA."
+      ],
+      "colors": {
+        "A": "#ffc079",
+        "B": "#fff4cd"
+      },
+      "follow": {
+        "path": "M89 61 L120 74 L89 87 L120 100",
+        "progress": "=mod(t+1,5.4)/5.4"
+      }
+    },
+    {
+      "id": "job-1",
+      "type": "sprite",
+      "x": -2,
+      "y": -2,
+      "px": 1,
+      "pixels": [
+        "..A..",
+        ".ABAA",
+        "AAAA.",
+        ".AAA."
+      ],
+      "colors": {
+        "A": "#ffc079",
+        "B": "#fff4cd"
+      },
+      "follow": {
+        "path": "M89 61 L120 74 L151 87 L120 100",
+        "progress": "=mod(t+4.3,5.4)/5.4"
+      }
+    },
+    {
+      "id": "cache-fill",
+      "type": "sprite",
+      "x": -2,
+      "y": -2,
+      "px": 1,
+      "pixels": [
+        "..A..",
+        ".ABAA",
+        "AAAA.",
+        ".AAA."
+      ],
+      "colors": {
+        "A": "#c6a4df",
+        "B": "#fff4cd"
+      },
+      "follow": {
+        "path": "M120 22 L151 35 L182 48",
+        "progress": "=mod(t+0.4,4.6)/4.6"
+      }
+    },
+    {
+      "id": "heartbeat",
+      "type": "sprite",
+      "x": -2,
+      "y": -2,
+      "px": 1,
+      "pixels": [
+        "..A..",
+        ".ABAA",
+        "AAAA.",
+        ".AAA."
+      ],
+      "colors": {
+        "A": "#9de0c4",
+        "B": "#fff4cd"
+      },
+      "follow": {
+        "path": "M151 87 L182 74 L213 61",
+        "progress": "=mod(t+0.9,3.9)/3.9"
+      }
+    },
+    {
+      "id": "cache",
+      "type": "sprite",
+      "x": 106,
+      "y": 3,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        "...........AA...AA...AA......",
+        ".........AABB.AABB.AABB......",
+        ".......AABBBAABBBAABBBB......",
+        ".......BBBBBBBBBBBBBBBB......",
+        ".......BBCCBBBCCBBBCCBB......",
+        ".......BCBBBBCBBBBCBBBB......",
+        ".......BBBBBBBBBBBBBBBB......",
+        ".......BBBBBBBBBBBBBBBB......",
+        ".......BBBBBBBBBBBBBBBB......",
+        "......DBBEDDBBEDDBBEDDD......",
+        "....DDDBDDDDBDDDDBDDDDDDD....",
+        ".FFDDDDDDDDDDDDDDDDDDDDDDDFF.",
+        ".GGFFDDDDDDDDDDDDDDDDDDDFFHH.",
+        ".GGGGFFFDDDDDDDDDDDDDFFFHHHH.",
+        "....GGGGFFFDDDDDDDFFFHHHH....",
+        "......GGGGGFFDDDFFHHHHH......",
+        ".........GGGGFFFHHHH.........",
+        "...........GGGHHHH...........",
+        "..............H.............."
+      ],
+      "colors": {
+        "A": "#bfd993",
+        "B": "#3f786e",
+        "C": "#99bf86",
+        "D": "#586e70",
+        "E": "#e2ad6c",
+        "F": "#b2c4b4",
+        "G": "#344b56",
+        "H": "#263e4a"
+      }
+    },
+    {
+      "id": "api-a",
+      "type": "sprite",
+      "x": 75,
+      "y": 16,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        "..............A..............",
+        "............AAAAA............",
+        "..........AAAAAAAAA..........",
+        ".......AAAAAAAAAAAAAAA.......",
+        ".....BBAAAAAAAAAAAAAAABB.....",
+        ".....CCBBAAAAAAAAAAABBDD.....",
+        ".....CCEEBBAAAAAAABBFDDD.....",
+        ".....CCCCEEBBAAABBDDDDDD.....",
+        ".....CCCCCCEEBBBDDDDDDDD.....",
+        ".....BBCCCCCCCDDDDDDDDBB.....",
+        ".....CCBBACCCCDDDDDABBDD.....",
+        ".....CCEEBBACCDDDABBFDDD.....",
+        ".....CCCCEEBBADABBDDDDDD.....",
+        ".....CCCCCCEEBBBDDDDDDDD.....",
+        ".....BBCCCCCCCDDDDDDDDBB.....",
+        ".....CCBBACCCCDDDDDABBDD.....",
+        ".....CCEEBBACCDDDABBFDDD.....",
+        "....GCCCCEEBBADABBDDDDDDG....",
+        ".BBGGCCCCCCEEBBBDDDDDDDDGGBB.",
+        ".HHBBGGCCCCCCCDDDDDDDDGGBBII.",
+        ".HHHHBBBGGCCCCDDDDDGGBBBIIII.",
+        "....HHHHBBBGCCDDDGBBBIIII....",
+        "......HHHHHBBGDGBBIIIII......",
+        ".........HHHHBBBIIII.........",
+        "...........HHHIIII...........",
+        "..............I.............."
+      ],
+      "colors": {
+        "A": "#83c6b2",
+        "B": "#b2c4b4",
+        "C": "#4a807f",
+        "D": "#315969",
+        "E": "#324f5e",
+        "F": "#ffebbd",
+        "G": "#586e70",
+        "H": "#344b56",
+        "I": "#263e4a"
+      }
+    },
+    {
+      "id": "primary",
+      "type": "sprite",
+      "x": 137,
+      "y": 16,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        "..........AAAAAAAAA..........",
+        ".......AAAAAAAAAAAAAAA.......",
+        "......AAAAAABBBBAAAAAAA......",
+        ".....AAAABBBAAAABBBAAAAA.....",
+        ".....CAAAAAAAAAAAAAAAAAC.....",
+        ".....CCAAAAAAAAAAAAAAACC.....",
+        ".....CCCCCAAAAAAAAACCCCC.....",
+        ".....DDDEDDDDDDDDDDDDDDD.....",
+        ".....ADDDDDDDDDDDDDDDDDA.....",
+        ".....CAADDDDDDDDDDDDDAAC.....",
+        ".....CCAAADDDDDDDDDAAACC.....",
+        ".....CCCCCAAAAAAAAACCCCC.....",
+        ".....DDDEDDDDDDDDDDDDDDD.....",
+        ".....ADDDDDDDDDDDDDDDDDA.....",
+        ".....CAADDDDDDDDDDDDDAAC.....",
+        ".....CCAAADDDDDDDDDAAACC.....",
+        "....FCCCCCAAAAAAAAACCCCCF....",
+        ".GGFFDDDEDDDDDDDDDDDDDDDFFGG.",
+        ".HHGGFDDDDDDDDDDDDDDDDDFGGII.",
+        ".HHHHGGGDDDDDDDDDDDDDGGGIIII.",
+        "....HHHHGGDDDDDDDDDGGIIII....",
+        "......HHHHHGGFFFGGIIIII......",
+        ".........HHHHGGGIIII.........",
+        "...........HHHIIII...........",
+        "..............I.............."
+      ],
+      "colors": {
+        "A": "#d2b5c9",
+        "B": "#ac90b4",
+        "C": "#937d9e",
+        "D": "#584e71",
+        "E": "#ffc9af",
+        "F": "#586e70",
+        "G": "#b2c4b4",
+        "H": "#344b56",
+        "I": "#263e4a"
+      }
+    },
+    {
+      "id": "balancer",
+      "type": "sprite",
+      "x": 44,
+      "y": 29,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        "..................AAA........",
+        "..................AAA........",
+        "...................B.........",
+        "...................B.........",
+        "..............C....B.........",
+        "............DDCCDD.BDD.......",
+        ".........CDDCCDDCCDB.........",
+        ".......CDDCCDDCCDDCBCC.......",
+        "....EECCCCCCCCCCCCCBCCCEE....",
+        "....FFEECCCCCCCCCCCCCEEGG....",
+        "....FFFFEEECCCCCCCEEEGGGG....",
+        "....FFFFFFFEECCCEEGGGGGGG....",
+        "....FFHFFFFFFEEEGGGGGGGGG....",
+        "....FFFFFHFFFFGGGGGGGGGGG....",
+        "....FFFFFFFFHFGGGGGGGGGGG....",
+        ".EEIIIIFFFFFFFGGGGGGGGIIIIEE.",
+        ".JJEEIIIIFFFFFGGGGGGIIIIEEKK.",
+        ".JJJJEEEIIIIFFGGGIIIIEEEKKKK.",
+        "....JJJJEEEIIIGIIIEEEKKKK....",
+        "......JJJJJEEIIIEEKKKKK......",
+        ".........JJJJEEEKKKK.........",
+        "...........JJJKKKK...........",
+        "..............K.............."
+      ],
+      "colors": {
+        "A": "#f8b574",
+        "B": "#bfd5ba",
+        "C": "#83c6b2",
+        "D": "#438282",
+        "E": "#b2c4b4",
+        "F": "#4a807f",
+        "G": "#315969",
+        "H": "#e2e8a9",
+        "I": "#586e70",
+        "J": "#344b56",
+        "K": "#263e4a"
+      }
+    },
+    {
+      "id": "replica",
+      "type": "sprite",
+      "x": 168,
+      "y": 29,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        "..........AAAAAAAAA..........",
+        ".......AAAAAAAAAAAAAAA.......",
+        "......AAAAAABBBBAAAAAAA......",
+        ".....AAAABBBAAAABBBAAAAA.....",
+        ".....CAAAAAAAAAAAAAAAAAC.....",
+        ".....CCAAAAAAAAAAAAAAACC.....",
+        ".....CCCCCAAAAAAAAACCCCC.....",
+        ".....DDDEDDDDDDDDDDDDDDD.....",
+        ".....ADDDDDDDDDDDDDDDDDA.....",
+        ".....CAADDDDDDDDDDDDDAAC.....",
+        ".....CCAAADDDDDDDDDAAACC.....",
+        "....FCCCCCAAAAAAAAACCCCCF....",
+        ".GGFFDDDEDDDDDDDDDDDDDDDFFGG.",
+        ".HHGGFDDDDDDDDDDDDDDDDDFGGII.",
+        ".HHHHGGGDDDDDDDDDDDDDGGGIIII.",
+        "....HHHHGGDDDDDDDDDGGIIII....",
+        "......HHHHHGGFFFGGIIIII......",
+        ".........HHHHGGGIIII.........",
+        "...........HHHIIII...........",
+        "..............I.............."
+      ],
+      "colors": {
+        "A": "#d2b5c9",
+        "B": "#ac90b4",
+        "C": "#937d9e",
+        "D": "#584e71",
+        "E": "#ffc9af",
+        "F": "#586e70",
+        "G": "#b2c4b4",
+        "H": "#344b56",
+        "I": "#263e4a"
+      }
+    },
+    {
+      "id": "gateway",
+      "type": "sprite",
+      "x": 13,
+      "y": 42,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        ".............................",
+        "...............A.............",
+        "...........AAAABAA...........",
+        "........AAAABBBBAAA..........",
+        "....AAAABBBBBBBBAAAAA........",
+        "....ABBBBBBBBBBBAAAAA........",
+        "....ABBBBBBBBBBBAAAAA........",
+        "....ABBBBBBCBBBBAAAAA........",
+        "....ABBBBBCBBBBBAAAAA........",
+        "....ABBCBBCBDDBBAAAAA........",
+        "....ABBBCCBBBBBBAAAAA........",
+        "....ABBBBBBBBBBBAAAAA........",
+        "....ABBBBBBBBAAAAAAAA........",
+        "....ABBBBAAAAAAAEAAAA........",
+        "....ABAAAAAAAEEFFEEG.........",
+        "......AAAEEFFFFEEEEEEEG......",
+        "....GGEEEFFEEEEEEEEEEEEEG....",
+        ".HHGGGGGEEEEEEEEEEEEEGGGGGHH.",
+        ".IIHHGGGGGGEEEEEEGGGGGGGHHJJ.",
+        ".IIIIHHHGGGGGEGGGGGGGHHHJJJJ.",
+        "....IIIIHHHGGGGGGGHHHJJJJ....",
+        "......IIIIIHHGGGHHJJJJJ......",
+        ".........IIIIHHHJJJJ.........",
+        "...........IIIJJJJ...........",
+        "..............J.............."
+      ],
+      "colors": {
+        "A": "#9bb7aa",
+        "B": "#2c5f69",
+        "C": "#ffebbd",
+        "D": "#9de0c4",
+        "E": "#82a196",
+        "F": "#4e7373",
+        "G": "#586e70",
+        "H": "#b2c4b4",
+        "I": "#344b56",
+        "J": "#263e4a"
+      }
+    },
+    {
+      "id": "api-b",
+      "type": "sprite",
+      "x": 75,
+      "y": 42,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        "..............A..............",
+        "............AAAAA............",
+        "..........AAAAAAAAA..........",
+        ".......AAAAAAAAAAAAAAA.......",
+        ".....BBAAAAAAAAAAAAAAABB.....",
+        ".....CCBBAAAAAAAAAAABBDD.....",
+        ".....CCEEBBAAAAAAABBFDDD.....",
+        ".....CCCCEEBBAAABBDDDDDD.....",
+        ".....CCCCCCEEBBBDDDDDDDD.....",
+        ".....BBCCCCCCCDDDDDDDDBB.....",
+        ".....CCBBACCCCDDDDDABBDD.....",
+        ".....CCEEBBACCDDDABBFDDD.....",
+        ".....CCCCEEBBADABBDDDDDD.....",
+        ".....CCCCCCEEBBBDDDDDDDD.....",
+        ".....BBCCCCCCCDDDDDDDDBB.....",
+        ".....CCBBACCCCDDDDDABBDD.....",
+        ".....CCEEBBACCDDDABBFDDD.....",
+        "....GCCCCEEBBADABBDDDDDDG....",
+        ".BBGGCCCCCCEEBBBDDDDDDDDGGBB.",
+        ".HHBBGGCCCCCCCDDDDDDDDGGBBII.",
+        ".HHHHBBBGGCCCCDDDDDGGBBBIIII.",
+        "....HHHHBBBGCCDDDGBBBIIII....",
+        "......HHHHHBBGDGBBIIIII......",
+        ".........HHHHBBBIIII.........",
+        "...........HHHIIII...........",
+        "..............I.............."
+      ],
+      "colors": {
+        "A": "#83c6b2",
+        "B": "#b2c4b4",
+        "C": "#4a807f",
+        "D": "#315969",
+        "E": "#324f5e",
+        "F": "#ffebbd",
+        "G": "#586e70",
+        "H": "#344b56",
+        "I": "#263e4a"
+      }
+    },
+    {
+      "id": "metrics",
+      "type": "sprite",
+      "x": 199,
+      "y": 42,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        "........AAAAAAAAAAAAAA.......",
+        "........ABBBBBBBBBBBBA.......",
+        "........ABBBBCBBBBBBBA.......",
+        "........ABBBBCCBBCCCBA.......",
+        "........ABBBCBCBCBBBBA.......",
+        "........ABCCCBBCCBBBBA.......",
+        "........ABBBBBBCBBBBBA.......",
+        "........ABBBBBBBBBBBBA.......",
+        "........AAAAAAAAAAAAAA.......",
+        "......DDEEEEEEEEEEEEEDD......",
+        "......FFDDEEEEEEEEDDDGG......",
+        "......FFFFDDDEEEDDGGGGG......",
+        "....HHFFFFFFFDDDGGGGGGGHH....",
+        ".DDHHHHHHFFFFFGGGGGGHHHHHHDD.",
+        ".IIDDHHHHHHFFFGGGGHHHHHHDDJJ.",
+        ".IIIIDDDHHHHHHGHHHHHHDDDJJJJ.",
+        "....IIIIDDDHHHHHHHDDDJJJJ....",
+        "......IIIIIDDHHHDDJJJJJ......",
+        ".........IIIIDDDJJJJ.........",
+        "...........IIIJJJJ...........",
+        "..............J.............."
+      ],
+      "colors": {
+        "A": "#a7b6aa",
+        "B": "#2d4353",
+        "C": "#afe6a8",
+        "D": "#b2c4b4",
+        "E": "#a4afaf",
+        "F": "#657785",
+        "G": "#46566c",
+        "H": "#586e70",
+        "I": "#344b56",
+        "J": "#263e4a"
+      }
+    },
+    {
+      "id": "queue",
+      "type": "sprite",
+      "x": 106,
+      "y": 55,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        "........A....................",
+        "......BAAAA..................",
+        "...CCAABBAAACC...............",
+        "...DDCCAABBCEEA..............",
+        "...DDDDCCCEEBAAAA............",
+        "...DDDDDECCAABBAAACC.........",
+        "...DDDDDEDDCCAABBCEEA........",
+        "......DDEDDDDCCCEEBAAAA......",
+        "....FFFFEDDDDDECCAABBAAACC...",
+        ".CCFFFFFFDDDDDEDDCCAABBCEECC.",
+        ".GGCCFFFFFFFDDEDDDDCCCEEEEHH.",
+        ".GGGGCCCFFFFFFEDDDDDEEEEEEHH.",
+        "....GGGGCCCFFFFDDDDDEEEEEE...",
+        "......GGGGGCCFFFCCDDEEE......",
+        ".........GGGGCCCHHHHE........",
+        "...........GGGHHHH...........",
+        "..............H.............."
+      ],
+      "colors": {
+        "A": "#e4aa71",
+        "B": "#ffebbd",
+        "C": "#b2c4b4",
+        "D": "#af7459",
+        "E": "#765764",
+        "F": "#586e70",
+        "G": "#344b56",
+        "H": "#263e4a"
+      }
+    },
+    {
+      "id": "worker-a",
+      "type": "sprite",
+      "x": 75,
+      "y": 68,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        "..............AAA............",
+        ".............BAAABC..........",
+        "............BBAAABBBBC.......",
+        "..........CBBBBBCCBDBCD......",
+        ".........EEEEBBC..CDB.D......",
+        "........CEEEEB.....DC.D......",
+        ".........EEEE......D..D......",
+        ".........CCBBB...............",
+        "..........CBBBF..............",
+        "..........CCBBBFFF...........",
+        ".........FFCBBBFFFFF.........",
+        "......GGFFFCFFFFFFFFFGG......",
+        "......HHGGFFFFFFFFGGGII......",
+        "....JJHHHHGGGFFFGGIIIIIJJ....",
+        ".GGJJJHHHHHHHGGGIIIIIIIJJJGG.",
+        ".KKGGJJJJHHHHHIIIIIIJJJJGGLL.",
+        ".KKKKGGGJJJHHHIIIIJJJGGGLLLL.",
+        "....KKKKGGGJJJIJJJGGGLLLL....",
+        "......KKKKKGGJJJGGLLLLL......",
+        ".........KKKKGGGLLLL.........",
+        "...........KKKLLLL...........",
+        "..............L.............."
+      ],
+      "colors": {
+        "A": "#ffcb86",
+        "B": "#e6a774",
+        "C": "#523f49",
+        "D": "#bed0ba",
+        "E": "#ffd89a",
+        "F": "#a4afaf",
+        "G": "#b2c4b4",
+        "H": "#657785",
+        "I": "#46566c",
+        "J": "#586e70",
+        "K": "#344b56",
+        "L": "#263e4a"
+      }
+    },
+    {
+      "id": "worker-b",
+      "type": "sprite",
+      "x": 137,
+      "y": 68,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        "..............AAA............",
+        ".............BAAABC..........",
+        "............BBAAABBBBC.......",
+        "..........CBBBBBCCBDBCD......",
+        ".........EEEEBBC..CDB.D......",
+        "........CEEEEB.....DC.D......",
+        ".........EEEE......D..D......",
+        ".........CCBBB...............",
+        "..........CBBBF..............",
+        "..........CCBBBFFF...........",
+        ".........FFCBBBFFFFF.........",
+        "......GGFFFCFFFFFFFFFGG......",
+        "......HHGGFFFFFFFFGGGII......",
+        "....JJHHHHGGGFFFGGIIIIIJJ....",
+        ".GGJJJHHHHHHHGGGIIIIIIIJJJGG.",
+        ".KKGGJJJJHHHHHIIIIIIJJJJGGLL.",
+        ".KKKKGGGJJJHHHIIIIJJJGGGLLLL.",
+        "....KKKKGGGJJJIJJJGGGLLLL....",
+        "......KKKKKGGJJJGGLLLLL......",
+        ".........KKKKGGGLLLL.........",
+        "...........KKKLLLL...........",
+        "..............L.............."
+      ],
+      "colors": {
+        "A": "#ffcb86",
+        "B": "#e6a774",
+        "C": "#523f49",
+        "D": "#bed0ba",
+        "E": "#ffd89a",
+        "F": "#a4afaf",
+        "G": "#b2c4b4",
+        "H": "#657785",
+        "I": "#46566c",
+        "J": "#586e70",
+        "K": "#344b56",
+        "L": "#263e4a"
+      }
+    },
+    {
+      "id": "object-store",
+      "type": "sprite",
+      "x": 106,
+      "y": 81,
+      "px": 1,
+      "pixels": [
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        ".............................",
+        "...............A.............",
+        ".............AAAAA...........",
+        "...........ABBAAAAAA.........",
+        ".........CAAAABBAAAACC.......",
+        ".........DCCAAAABBCCEE.......",
+        ".......AADDDCCAACCEEEE.......",
+        ".....ABBADDDDDCCEEEEEE.......",
+        "...CAAAABDDDDDDEEEEEEE.......",
+        "...DCCAAADDDDDDEEEEEEEA......",
+        "...DDDCCAACDDDDEEEEEAAACC....",
+        "...DDDDDCCEEDDDEEEABBCCEE....",
+        "...DDDDDDEEEDDDECAACCEEEE....",
+        ".CCDDDDDDEEEDDDDDCCEEEEEEFCC.",
+        ".GGCCDDDDEEEDDDDDDEEEEEEECHH.",
+        ".GGGGCCDDEEEDDDDDDEEEEEEEHHH.",
+        "....GGGGCECFFFDDDDEEEEEHH....",
+        "......GGGGGCCFFFDDEEEHH......",
+        ".........GGGGCCCHHEH.........",
+        "...........GGGHHHH...........",
+        "..............H.............."
+      ],
+      "colors": {
+        "A": "#c6a5c4",
+        "B": "#ead2b6",
+        "C": "#b2c4b4",
+        "D": "#937b9e",
+        "E": "#665e80",
+        "F": "#586e70",
+        "G": "#344b56",
+        "H": "#263e4a"
+      }
+    },
+    {
+      "id": "cache-label",
+      "type": "sprite",
+      "x": 110,
+      "y": 29,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAAAAAA",
+        "AABBAABAAABBABABABBBA",
+        "ABAAABABABAAABABABAAA",
+        "ABAAABBBABAAABBBABBAA",
+        "ABAAABABABAAABABABAAA",
+        "AABBABABAABBABABABBBA",
+        "AAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "api-a-label",
+      "type": "sprite",
+      "x": 79,
+      "y": 42,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAAAAAA",
+        "AABAABBAABBBAAAAAABAA",
+        "ABABABABAABAAAAAABABA",
+        "ABBBABBAAABAAAAAABBBA",
+        "ABABABAAAABAAAAAABABA",
+        "ABABABAAABBBAAAAABABA",
+        "AAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "primary-label",
+      "type": "sprite",
+      "x": 147,
+      "y": 42,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAA",
+        "ABBAABBAA",
+        "ABABABABA",
+        "ABABABBAA",
+        "ABABABABA",
+        "ABBAABBAA",
+        "AAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "balancer-label",
+      "type": "sprite",
+      "x": 54,
+      "y": 55,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAA",
+        "ABAAABBAA",
+        "ABAAABABA",
+        "ABAAABBAA",
+        "ABAAABABA",
+        "ABBBABBAA",
+        "AAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "replica-label",
+      "type": "sprite",
+      "x": 174,
+      "y": 55,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAA",
+        "ABBAABBBABBAABAAA",
+        "ABABABAAABABABAAA",
+        "ABBAABBAABBAABAAA",
+        "ABABABAAABAAABAAA",
+        "ABABABBBABAAABBBA",
+        "AAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "gateway-label",
+      "type": "sprite",
+      "x": 19,
+      "y": 68,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAA",
+        "AABBAABAABBBABBBA",
+        "ABAAABABAABAABAAA",
+        "ABABABBBAABAABBAA",
+        "ABABABABAABAABAAA",
+        "AABBABABAABAABBBA",
+        "AAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "api-b-label",
+      "type": "sprite",
+      "x": 79,
+      "y": 68,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAAAAAA",
+        "AABAABBAABBBAAAAABBAA",
+        "ABABABABAABAAAAAABABA",
+        "ABBBABBAAABAAAAAABBAA",
+        "ABABABAAAABAAAAAABABA",
+        "ABABABAAABBBAAAAABBAA",
+        "AAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "metrics-label",
+      "type": "sprite",
+      "x": 199,
+      "y": 68,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "ABABABBBABBBABBAABBBAABBAABBA",
+        "ABBBABAAAABAABABAABAABAAABAAA",
+        "ABBBABBAAABAABBAAABAABAAAABAA",
+        "ABABABAAAABAABABAABAABAAAAABA",
+        "ABABABBBAABAABABABBBAABBABBAA",
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "queue-label",
+      "type": "sprite",
+      "x": 114,
+      "y": 81,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAA",
+        "ABBAABABAABBA",
+        "ABABABABABAAA",
+        "ABBAABABAABAA",
+        "ABABABABAAABA",
+        "ABBAABBBABBAA",
+        "AAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "worker-a-label",
+      "type": "sprite",
+      "x": 79,
+      "y": 94,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAAAAAA",
+        "ABABABBAABABAAAAAABAA",
+        "ABABABABABABAAAAABABA",
+        "ABBBABBAABBAAAAAABBBA",
+        "ABBBABABABABAAAAABABA",
+        "ABABABABABABAAAAABABA",
+        "AAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "worker-b-label",
+      "type": "sprite",
+      "x": 141,
+      "y": 94,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAAAAAA",
+        "ABABABBAABABAAAAABBAA",
+        "ABABABABABABAAAAABABA",
+        "ABBBABBAABBAAAAAABBAA",
+        "ABBBABABABABAAAAABABA",
+        "ABABABABABABAAAAABBAA",
+        "AAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "object-store-label",
+      "type": "sprite",
+      "x": 112,
+      "y": 107,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAA",
+        "ABBAABAAAABAABBAA",
+        "ABABABAAABABABABA",
+        "ABBAABAAABABABBAA",
+        "ABABABAAABABABABA",
+        "ABBAABBBAABAABBAA",
+        "AAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#233943",
+        "B": "#cee0ca"
+      }
+    },
+    {
+      "id": "key-REQ",
+      "type": "sprite",
+      "x": 13,
+      "y": 3,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAA",
+        "ABBAABBBAABAA",
+        "ABABABAAABABA",
+        "ABBAABBAABABA",
+        "ABABABAAAABBA",
+        "ABABABBBAAABA",
+        "AAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#182432",
+        "B": "#9de0c4"
+      }
+    },
+    {
+      "id": "key-JOB",
+      "type": "sprite",
+      "x": 13,
+      "y": 10,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAA",
+        "AAABAABAABBAA",
+        "AAABABABABABA",
+        "AAABABABABBAA",
+        "ABABABABABABA",
+        "AABAAABAABBAA",
+        "AAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#182432",
+        "B": "#ffc079"
+      }
+    },
+    {
+      "id": "key-DATA",
+      "type": "sprite",
+      "x": 13,
+      "y": 17,
+      "px": 1,
+      "pixels": [
+        "AAAAAAAAAAAAAAAAA",
+        "ABBAAABAABBBAABAA",
+        "ABABABABAABAABABA",
+        "ABABABBBAABAABBBA",
+        "ABABABABAABAABABA",
+        "ABBAABABAABAABABA",
+        "AAAAAAAAAAAAAAAAA"
+      ],
+      "colors": {
+        "A": "#182432",
+        "B": "#c6a4df"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 12,
+      "y": 135,
+      "text": "Copper Exchange",
+      "size": 10,
+      "font": "pixel",
+      "fill": "#ffebbd",
+      "align": "left"
+    },
+    {
+      "id": "location",
+      "type": "text",
+      "x": 233,
+      "y": 135,
+      "text": "12 SERVICES",
+      "size": 7,
+      "font": "pixel",
+      "fill": "#a4d6ba",
+      "align": "right"
+    }
+  ]
+}

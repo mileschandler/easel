@@ -2,6 +2,10 @@
 
 Live, animated visuals for AI coding agents, in a terminal pane beside them.
 
+![Four original pixel-art scenes rendered by Easel: a sunset train crossing a trestle, rain over a glasshouse, a submersible among jellyfish, and an isometric tech stack carrying requests and background jobs.](docs/images/easel-gallery.png)
+
+Play [these scenes](examples/gallery) with Easel. Follow a request through Copper Exchange with `easel play examples/gallery/copper-exchange.json`.
+
 An agent describes a scene in a small JSON language (nodes with animatable properties,
 keyframes, formulas, shaders) and streams changes to it; easel draws it as fine-grained
 pixel art at 15–30 fps without the agent in the frame loop. Any terminal works: Kitty

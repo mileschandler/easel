@@ -1,0 +1,382 @@
+{
+  "op": "scene",
+  "canvas": [
+    240,
+    144
+  ],
+  "background": "#15192d",
+  "look": {
+    "pixel": 144,
+    "font": "pixel"
+  },
+  "nodes": [
+    {
+      "id": "backdrop",
+      "type": "image",
+      "src": "midnight-dive.png",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 144
+    },
+    {
+      "id": "submersible",
+      "type": "sprite",
+      "x": "=86+floor(7*sin(t*0.5))",
+      "y": "=59+floor(2*sin(t*1.1))",
+      "px": 1,
+      "pixels": [
+        ".....................AAAAAA....................................................................",
+        "....................BAAAAAA................................................................C...",
+        "....................BBB................................................................CCCCC...",
+        ".................DDDBBBDDDDD........................................................CCCCCCCC...",
+        ".................DDDBBBDDDDD....................................................CCCCCCCCCCCC...",
+        "...............EEDDDDDDDDDDDEEEEEEEE........................................CCCCCCCCCCCCCCCCC..",
+        "............EEEEEDDDDDDDDDDDEEEEEEEEEE..................................CCCCCCCCCCCCCCCCCCCCC..",
+        "........EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE............................CCCCCCCCCCCCCCCCCCCCCCCC..",
+        "........EEEEEEFFFEEEEEEFFFEEEEEEEFFFEEEEEEE......................CCCCCCCCCCCCCCCCCCCCCCCCCCCG..",
+        "........EEEEEFHIIFEEEEFHIIFEEEEEFHIIFEEEEEEE.................CCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGG..",
+        ".JJJJ...EEEEFIIIIIFEEFIIIIIFEEEFIIIIIFEEEEEEE............CCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGGGGG..",
+        ".JJJJ...EEEEFIIIIIFEEFIIIIIFEEEFIIIIIFEEEEEEE.........CCCCCCCCCCCCCCCGGGGGGGGGGGGGGGGGGGGGGGGG.",
+        ".JJJJ...EEEEFIIIIIFEEFIIIIIFEEEFIIIIIFEEEEEKKKKK..CCCCCCCCCCCGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.",
+        ".JJJLLLEEEEEEFIIIFEEEEFIIIFEEEEEFIIIFEEEEEEKKKKKCCCCCCGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.",
+        ".JJJLLLEEEEEEEFFFEEEEEEFFFEEEEEEEFFFEEEEEEEKKKKKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.",
+        ".JJJLLLEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEKKKKKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.",
+        ".JJJJ..EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEMMCCCCCCCCCCCCCCCCGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+        ".JJJJ..EMEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEMME......CCCCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGGGGGG",
+        ".JJJJ..EMMMMMEEEEEEEEEEEEEEEEEEEEEEEEEEEEMMMME............CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCG",
+        ".JJJJ...MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM....................CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.",
+        "........MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM..........................CCCCCCCCCCCCCCCCCCCCCCCC.",
+        "..........MMMMMMMMNNMMMMMMMMMMMMNNMMMMMMMM..................................CCCCCCCCCCCCCCCCCCC",
+        ".............MMMMMNNMMMMMMMMMMMMNNMMMMMM..........................................CCCCCCCCCCCCC",
+        "...............MMMNNMMMMMMMMMMMMNNMMMM..................................................CCCCCCC",
+        "..............OOOONNOOOOOOOOOOOONNOOO.........................................................C",
+        "..............OOOOOOOOOOOOOOOOOOOOOOO..........................................................",
+        "...............................................................................................",
+        "..............................................................................................."
+      ],
+      "colors": {
+        "A": "#d4ba8f",
+        "B": "#f9ca79",
+        "C": "#527f83",
+        "D": "#c4895d",
+        "E": "#e2a65d",
+        "F": "#674d52",
+        "G": "#77a496",
+        "H": "#d5e8c2",
+        "I": "#54a3a6",
+        "J": "#bb745c",
+        "K": "#ffe8a4",
+        "L": "#4e5c63",
+        "M": "#ab705a",
+        "N": "#7a6669",
+        "O": "#666173"
+      }
+    },
+    {
+      "id": "medusa0",
+      "type": "sprite",
+      "x": 52,
+      "y": "=42+floor(3*sin(t*0.8+0))",
+      "px": 1,
+      "pixels": [
+        "..............",
+        ".....AAAAA....",
+        "....AAAAAAA...",
+        "...AABBBBBAA..",
+        "..AAAAAAAAAAA.",
+        "..AAAAAAAAAAA.",
+        ".AAAAAAAAAAAAA",
+        ".ACCCCCCCCCCCA",
+        "..CCCCCCCCCCC.",
+        "...D..D...D...",
+        "...D..D...D...",
+        "...D..D...D...",
+        "....D..D...D..",
+        "....D..D...D..",
+        "...D..D...D...",
+        "...D..D...D..."
+      ],
+      "colors": {
+        "A": "#c590ac",
+        "B": "#f3d6c2",
+        "C": "#eac0ba",
+        "D": "#bc97ad"
+      }
+    },
+    {
+      "id": "medusa1",
+      "type": "sprite",
+      "x": 70,
+      "y": "=52+floor(3*sin(t*0.8+1))",
+      "px": 1,
+      "pixels": [
+        "..............",
+        ".....AAAAA....",
+        "....AAAAAAA...",
+        "...AABBBBBAA..",
+        "..AAAAAAAAAAA.",
+        "..AAAAAAAAAAA.",
+        ".AAAAAAAAAAAAA",
+        ".ACCCCCCCCCCCA",
+        "..CCCCCCCCCCC.",
+        "...D..D...D...",
+        "...D..D...D...",
+        "...D..D...D...",
+        "....D..D...D..",
+        "....D..D...D..",
+        "...D..D...D...",
+        "...D..D...D..."
+      ],
+      "colors": {
+        "A": "#c590ac",
+        "B": "#f3d6c2",
+        "C": "#eac0ba",
+        "D": "#bc97ad"
+      }
+    },
+    {
+      "id": "medusa2",
+      "type": "sprite",
+      "x": 165,
+      "y": "=30+floor(3*sin(t*0.8+2))",
+      "px": 1,
+      "pixels": [
+        "..............",
+        ".....AAAAA....",
+        "....AAAAAAA...",
+        "...AABBBBBAA..",
+        "..AAAAAAAAAAA.",
+        "..AAAAAAAAAAA.",
+        ".AAAAAAAAAAAAA",
+        ".ACCCCCCCCCCCA",
+        "..CCCCCCCCCCC.",
+        "...D..D...D...",
+        "...D..D...D...",
+        "...D..D...D...",
+        "....D..D...D..",
+        "....D..D...D..",
+        "...D..D...D...",
+        "...D..D...D..."
+      ],
+      "colors": {
+        "A": "#c590ac",
+        "B": "#f3d6c2",
+        "C": "#eac0ba",
+        "D": "#bc97ad"
+      }
+    },
+    {
+      "id": "medusa3",
+      "type": "sprite",
+      "x": 182,
+      "y": "=36+floor(3*sin(t*0.8+3))",
+      "px": 1,
+      "pixels": [
+        "..............",
+        ".....AAAAA....",
+        "....AAAAAAA...",
+        "...AABBBBBAA..",
+        "..AAAAAAAAAAA.",
+        "..AAAAAAAAAAA.",
+        ".AAAAAAAAAAAAA",
+        ".ACCCCCCCCCCCA",
+        "..CCCCCCCCCCC.",
+        "...D..D...D...",
+        "...D..D...D...",
+        "...D..D...D...",
+        "....D..D...D..",
+        "....D..D...D..",
+        "...D..D...D...",
+        "...D..D...D..."
+      ],
+      "colors": {
+        "A": "#c590ac",
+        "B": "#f3d6c2",
+        "C": "#eac0ba",
+        "D": "#bc97ad"
+      }
+    },
+    {
+      "id": "medusa4",
+      "type": "sprite",
+      "x": 155,
+      "y": "=44+floor(3*sin(t*0.8+4))",
+      "px": 1,
+      "pixels": [
+        "..............",
+        ".....AAAAA....",
+        "....AAAAAAA...",
+        "...AABBBBBAA..",
+        "..AAAAAAAAAAA.",
+        "..AAAAAAAAAAA.",
+        ".AAAAAAAAAAAAA",
+        ".ACCCCCCCCCCCA",
+        "..CCCCCCCCCCC.",
+        "...D..D...D...",
+        "...D..D...D...",
+        "...D..D...D...",
+        "....D..D...D..",
+        "....D..D...D..",
+        "...D..D...D...",
+        "...D..D...D..."
+      ],
+      "colors": {
+        "A": "#c590ac",
+        "B": "#f3d6c2",
+        "C": "#eac0ba",
+        "D": "#bc97ad"
+      }
+    },
+    {
+      "id": "school0",
+      "type": "sprite",
+      "x": "=38+floor(10*sin(t*0.4))",
+      "y": 82,
+      "px": 1,
+      "pixels": [
+        "A...A..",
+        "AAAAAAA",
+        "AAAAAAA",
+        "A..A..."
+      ],
+      "colors": {
+        "A": "#a6cbb0"
+      }
+    },
+    {
+      "id": "school1",
+      "type": "sprite",
+      "x": "=43+floor(10*sin(t*0.4))",
+      "y": 85,
+      "px": 1,
+      "pixels": [
+        "A...A..",
+        "AAAAAAA",
+        "AAAAAAA",
+        "A..A..."
+      ],
+      "colors": {
+        "A": "#a6cbb0"
+      }
+    },
+    {
+      "id": "school2",
+      "type": "sprite",
+      "x": "=48+floor(10*sin(t*0.4))",
+      "y": 88,
+      "px": 1,
+      "pixels": [
+        "A...A..",
+        "AAAAAAA",
+        "AAAAAAA",
+        "A..A..."
+      ],
+      "colors": {
+        "A": "#a6cbb0"
+      }
+    },
+    {
+      "id": "school3",
+      "type": "sprite",
+      "x": "=53+floor(10*sin(t*0.4))",
+      "y": 82,
+      "px": 1,
+      "pixels": [
+        "A...A..",
+        "AAAAAAA",
+        "AAAAAAA",
+        "A..A..."
+      ],
+      "colors": {
+        "A": "#a6cbb0"
+      }
+    },
+    {
+      "id": "school4",
+      "type": "sprite",
+      "x": "=58+floor(10*sin(t*0.4))",
+      "y": 85,
+      "px": 1,
+      "pixels": [
+        "A...A..",
+        "AAAAAAA",
+        "AAAAAAA",
+        "A..A..."
+      ],
+      "colors": {
+        "A": "#a6cbb0"
+      }
+    },
+    {
+      "id": "school5",
+      "type": "sprite",
+      "x": "=63+floor(10*sin(t*0.4))",
+      "y": 88,
+      "px": 1,
+      "pixels": [
+        "A...A..",
+        "AAAAAAA",
+        "AAAAAAA",
+        "A..A..."
+      ],
+      "colors": {
+        "A": "#a6cbb0"
+      }
+    },
+    {
+      "id": "school6",
+      "type": "sprite",
+      "x": "=68+floor(10*sin(t*0.4))",
+      "y": 82,
+      "px": 1,
+      "pixels": [
+        "A...A..",
+        "AAAAAAA",
+        "AAAAAAA",
+        "A..A..."
+      ],
+      "colors": {
+        "A": "#a6cbb0"
+      }
+    },
+    {
+      "id": "school7",
+      "type": "sprite",
+      "x": "=73+floor(10*sin(t*0.4))",
+      "y": 85,
+      "px": 1,
+      "pixels": [
+        "A...A..",
+        "AAAAAAA",
+        "AAAAAAA",
+        "A..A..."
+      ],
+      "colors": {
+        "A": "#a6cbb0"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 12,
+      "y": 135,
+      "text": "Midnight dive",
+      "size": 10,
+      "font": "pixel",
+      "fill": "#ffebbd",
+      "align": "left"
+    },
+    {
+      "id": "location",
+      "type": "text",
+      "x": 233,
+      "y": 135,
+      "text": "PELAGIC ZONE",
+      "size": 7,
+      "font": "pixel",
+      "fill": "#8fd1c3",
+      "align": "right"
+    }
+  ]
+}

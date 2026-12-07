@@ -1,0 +1,333 @@
+{
+  "op": "scene",
+  "canvas": [
+    240,
+    144
+  ],
+  "background": "#15192d",
+  "look": {
+    "pixel": 144,
+    "font": "pixel"
+  },
+  "nodes": [
+    {
+      "id": "backdrop",
+      "type": "image",
+      "src": "glasshouse.png",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 144
+    },
+    {
+      "id": "drizzle0",
+      "type": "sprite",
+      "x": 13,
+      "y": "=floor(mod(t*32+0,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle1",
+      "type": "sprite",
+      "x": 44,
+      "y": "=floor(mod(t*32+11,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle2",
+      "type": "sprite",
+      "x": 75,
+      "y": "=floor(mod(t*32+22,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle3",
+      "type": "sprite",
+      "x": 106,
+      "y": "=floor(mod(t*32+33,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle4",
+      "type": "sprite",
+      "x": 137,
+      "y": "=floor(mod(t*32+44,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle5",
+      "type": "sprite",
+      "x": 168,
+      "y": "=floor(mod(t*32+55,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle6",
+      "type": "sprite",
+      "x": 199,
+      "y": "=floor(mod(t*32+66,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle7",
+      "type": "sprite",
+      "x": 16,
+      "y": "=floor(mod(t*32+77,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle8",
+      "type": "sprite",
+      "x": 47,
+      "y": "=floor(mod(t*32+88,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle9",
+      "type": "sprite",
+      "x": 78,
+      "y": "=floor(mod(t*32+99,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle10",
+      "type": "sprite",
+      "x": 109,
+      "y": "=floor(mod(t*32+110,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle11",
+      "type": "sprite",
+      "x": 140,
+      "y": "=floor(mod(t*32+121,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle12",
+      "type": "sprite",
+      "x": 171,
+      "y": "=floor(mod(t*32+132,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle13",
+      "type": "sprite",
+      "x": 202,
+      "y": "=floor(mod(t*32+143,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle14",
+      "type": "sprite",
+      "x": 19,
+      "y": "=floor(mod(t*32+154,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle15",
+      "type": "sprite",
+      "x": 50,
+      "y": "=floor(mod(t*32+165,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle16",
+      "type": "sprite",
+      "x": 81,
+      "y": "=floor(mod(t*32+176,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "drizzle17",
+      "type": "sprite",
+      "x": 112,
+      "y": "=floor(mod(t*32+187,62))+12",
+      "px": 1,
+      "pixels": [
+        ".A",
+        ".A",
+        "A.",
+        "A."
+      ],
+      "colors": {
+        "A": "#d9e6c5"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 12,
+      "y": 135,
+      "text": "Rain in the glasshouse",
+      "size": 10,
+      "font": "pixel",
+      "fill": "#ffebbd",
+      "align": "left"
+    },
+    {
+      "id": "location",
+      "type": "text",
+      "x": 233,
+      "y": 135,
+      "text": "KEW GARDENS",
+      "size": 7,
+      "font": "pixel",
+      "fill": "#b6d6a4",
+      "align": "right"
+    }
+  ]
+}

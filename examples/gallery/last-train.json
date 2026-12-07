@@ -1,0 +1,83 @@
+{
+  "op": "scene",
+  "canvas": [
+    240,
+    144
+  ],
+  "background": "#15192d",
+  "look": {
+    "pixel": 144,
+    "font": "pixel"
+  },
+  "nodes": [
+    {
+      "id": "backdrop",
+      "type": "image",
+      "src": "last-train.png",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 144
+    },
+    {
+      "id": "express",
+      "type": "sprite",
+      "x": "=floor(mod(t*13+85,370))-110",
+      "y": 62,
+      "px": 1,
+      "pixels": [
+        "..........................................................................................................",
+        "..........................................................................................................",
+        "..........................................................................................................",
+        "..AAAAAAAAAAAAAAAAAAA.....AAAAAAAAAAAAAAAAAAA.....AAAAAAAAAAAAAAAAAAA.....AAAAAAAAAAAAAAAAAAAAAAAABAAAA...",
+        "..AAAAAAAAAAAAAAAAAAA.....AAAAAAAAAAAAAAAAAAA.....AAAAAAAAAAAAAAAAAAA.....AAAAAAAAAAAAAAAAAAAAAAAABBBAA...",
+        ".CAAAAAAAAAAAAAAAAAAACC..CAAAAAAAAAAAAAAAAAAACC..CAAAAAAAAAAAAAAAAAAACC..CAAAAAAAAAAAAAAAAAAAAAAAABBBBBCC.",
+        ".CCCDEECCDEECCDEECCCCCC..CCCDEECCDEECCDEECCCCCC..CCCDEECCDEECCDEECCCCCC..CCCDEECCDEECCDEECCDEECCDEBBBBBBC.",
+        ".CCCEEECCEEECCEEECCCCCC..CCCEEECCEEECCEEECCCCCC..CCCEEECCEEECCEEECCCCCC..CCCEEECCEEECCEEECCEEECCEEBBBBBBC.",
+        ".CCCEEECCEEECCEEECCCCCC..CCCEEECCEEECCEEECCCCCC..CCCEEECCEEECCEEECCCCCC..CCCEEECCEEECCEEECCEEECCEEEBBBBBB.",
+        ".CCCEEECCEEECCEEECCCCCC..CCCEEECCEEECCEEECCCCCC..CCCEEECCEEECCEEECCCCCC..CCCEEECCEEECCEEECCEEECCEEEBBBFFF.",
+        ".GGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGBBBFFFB",
+        ".GGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGBBBBBBB",
+        ".CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBB",
+        ".CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBB",
+        "...HHHHHHHHHHHHHHHHHHH.....HHHHHHHHHHHHHHHHHHH.....HHHHHHHHHHHHHHHHHHH.....HHHHHHHHHHHHHHHHHHHHHHHHHHHHH..",
+        "...HIIIHHHHHHHHHHHIIIH.....HIIIHHHHHHHHHHHIIIH.....HIIIHHHHHHHHHHHIIIH.....HIIIHHHHHHHHHHHHHHHHHHHHHIIIH..",
+        "....III...........III.......III...........III.......III...........III.......III.....................III...",
+        ".........................................................................................................."
+      ],
+      "colors": {
+        "A": "#ffdda3",
+        "B": "#db8760",
+        "C": "#b4594f",
+        "D": "#a7ccc0",
+        "E": "#34475b",
+        "F": "#fff0b5",
+        "G": "#f5b672",
+        "H": "#283243",
+        "I": "#1c2433"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 12,
+      "y": 135,
+      "text": "Last train west",
+      "size": 10,
+      "font": "pixel",
+      "fill": "#ffebbd",
+      "align": "left"
+    },
+    {
+      "id": "location",
+      "type": "text",
+      "x": 233,
+      "y": 135,
+      "text": "RED MESA",
+      "size": 7,
+      "font": "pixel",
+      "fill": "#f4b37c",
+      "align": "right"
+    }
+  ]
+}
