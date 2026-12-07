@@ -177,6 +177,7 @@ name = "easel-gfx"
 version = "0.0.1"
 dependencies = [
  "epaint_default_fonts",
+ "resvg",
  "svgtypes",
  "tiny-skia",
  "ttf-parser",
@@ -191,8 +192,6 @@ name = "easel-scene"
 version = "0.0.1"
 dependencies = [
  "easel-gfx",
- "epaint_default_fonts",
- "resvg",
  "serde_json",
 ]
 
@@ -201,7 +200,6 @@ name = "easel-term"
 version = "0.0.1"
 dependencies = [
  "crossterm",
- "easel-gfx",
  "windows-sys 0.101.0",
 ]
 

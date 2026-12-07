@@ -5,10 +5,9 @@ use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-use resvg::usvg;
 use easel_gfx::{
     pt, stop, Align, Anim, Baseline, Blend, Cap, Color, Ctx, Ease, Expr, Font, Image, Join, Keyframes, Node, Paint, Path, Point, Rect,
-    Shape, Stage, Stroke, TextStyle, Transform,
+    Shape, Stage, Stroke, Svg, TextStyle, Transform,
 };
 use serde_json::{Map, Value};
 
@@ -45,19 +44,13 @@ impl Assets for NoAssets {
 pub struct AssetCache {
     assets: Box<dyn Assets + Send>,
     images: HashMap<String, Result<Image, String>>,
-    svgs: HashMap<u64, Result<Arc<usvg::Tree>, String>>,
-    fontdb: Arc<usvg::fontdb::Database>,
+    svgs: HashMap<u64, Result<Svg, String>>,
 }
 
 impl AssetCache {
     /// A cache reading through `assets`.
     pub fn new(assets: impl Assets + Send + 'static) -> AssetCache {
-        let mut db = usvg::fontdb::Database::new();
-        db.load_font_data(epaint_default_fonts::HACK_REGULAR.to_vec());
-        db.set_sans_serif_family("Hack");
-        db.set_serif_family("Hack");
-        db.set_monospace_family("Hack");
-        AssetCache { assets: Box::new(assets), images: HashMap::new(), svgs: HashMap::new(), fontdb: Arc::new(db) }
+        AssetCache { assets: Box::new(assets), images: HashMap::new(), svgs: HashMap::new() }
     }
 
     fn image(&mut self, src: &str) -> Result<Image, String> {
@@ -71,17 +64,10 @@ impl AssetCache {
             .clone()
     }
 
-    fn svg(&mut self, markup: &str) -> Result<Arc<usvg::Tree>, String> {
+    fn svg(&mut self, markup: &str) -> Result<Svg, String> {
         let mut h = DefaultHasher::new();
         markup.hash(&mut h);
-        let fontdb = self.fontdb.clone();
-        self.svgs
-            .entry(h.finish())
-            .or_insert_with(|| {
-                let opt = usvg::Options { fontdb, font_family: "Hack".to_string(), ..usvg::Options::default() };
-                usvg::Tree::from_str(markup, &opt).map(Arc::new).map_err(|e| format!("svg not readable: {e}"))
-            })
-            .clone()
+        self.svgs.entry(h.finish()).or_insert_with(|| Svg::parse(markup)).clone()
     }
 }
 
@@ -372,7 +358,7 @@ impl Compiler<'_> {
                 Err(_) => (48.0, 48.0),
             },
             Kind::Svg => match self.assets.svg(p.string("svg")?.unwrap_or_default()) {
-                Ok(tree) => (tree.size().width(), tree.size().height()),
+                Ok(svg) => svg.size(),
                 Err(_) => (48.0, 48.0),
             },
             Kind::Sprite => {
@@ -553,12 +539,10 @@ impl Compiler<'_> {
                     return Err(p.e("\"svg\" must be inline SVG markup starting with <svg"));
                 }
                 let shape = match self.assets.svg(markup) {
-                    Ok(tree) => {
-                        let s = tree.size();
-                        let fit = Transform::scale(w / s.width(), h / s.height()).then_translate(-w / 2.0, -h / 2.0);
-                        Shape::Draw(Arc::new(move |cv, _cx, tf| {
-                            resvg::render(&tree, tf.pre(fit).into(), &mut cv.pixmap_mut().as_mut());
-                        }))
+                    Ok(svg) => {
+                        let (sw, sh) = svg.size();
+                        let fit = Transform::scale(w / sw, h / sh).then_translate(-w / 2.0, -h / 2.0);
+                        Shape::Draw(Arc::new(move |cv, _cx, tf| svg.draw(cv, tf.pre(fit))))
                     }
                     Err(e) => {
                         self.warnings.push(format!("node \"{}\": {e}", n.id));

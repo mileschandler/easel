@@ -1,6 +1,7 @@
 //! # easel-term
 //!
-//! Show [`easel_gfx::Canvas`] frames in a terminal.
+//! Show RGBA frames in a terminal. Pixels in, escape codes out: this crate knows nothing
+//! about how the pixels were drawn.
 //!
 //! * [`Terminal::open`] switches to the alternate screen, reads keys raw, and asks the
 //!   terminal what it can draw ([`probe`], giving [`Caps`]).
@@ -19,7 +20,6 @@ use std::io::{self, Read, Write};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use easel_gfx::Canvas;
 
 mod console;
 pub mod encode;
@@ -192,22 +192,24 @@ impl Terminal {
         }
     }
 
-    /// Draw a frame at the top-left, and `status` on the last row.
-    pub fn draw(&mut self, frame: &Canvas, status: &str) -> io::Result<usize> {
-        let rgba = frame.to_rgba();
-        let (w, h) = (frame.width(), frame.height());
+    /// Draw a frame of `w` x `h` RGBA pixels (row-major, 4 bytes each) at the top-left, and
+    /// `status` on the last row.
+    pub fn draw(&mut self, rgba: &[u8], w: u32, h: u32, status: &str) -> io::Result<usize> {
+        if rgba.len() != w as usize * h as usize * 4 {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, format!("frame is {} bytes, not {w}x{h} RGBA", rgba.len())));
+        }
         let body = match self.backend {
             Backend::Kitty => {
                 self.kitty_used = true;
-                format!("{ESC}[H{}", encode::kitty(&rgba, w, h))
+                format!("{ESC}[H{}", encode::kitty(rgba, w, h))
             }
-            Backend::Sixel => format!("{ESC}[H{}", encode::sixel(&rgba, w, h)),
+            Backend::Sixel => format!("{ESC}[H{}", encode::sixel(rgba, w, h)),
             Backend::HalfBlock => {
                 let hb = self.halfblock.get_or_insert_with(|| encode::HalfBlock::new(w, h / 2));
                 if hb.cols != w || hb.rows != h / 2 {
                     *hb = encode::HalfBlock::new(w, h / 2);
                 }
-                hb.frame(&rgba, 1)
+                hb.frame(rgba, 1)
             }
         };
         let mut s = String::with_capacity(body.len() + 128);

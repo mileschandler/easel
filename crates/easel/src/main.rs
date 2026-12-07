@@ -343,7 +343,7 @@ fn play(args: &[String]) -> Result<(), String> {
                 _ => "playing".to_string(),
             };
             let status = format!(" easel · {label} · {t:.1}s · {state} · {} {w}x{h} {frame_ms:.0}ms · send --to {} · q quit  space pause  r restart", term.backend().name(), server.name);
-            term.draw(&frame, &status).map_err(|e| format!("terminal: {e}"))?;
+            term.draw(&frame.to_rgba(), frame.width(), frame.height(), &status).map_err(|e| format!("terminal: {e}"))?;
             // render + encode + write, shown on the next frame's status line
             frame_ms = frame_ms * 0.8 + draw_start.elapsed().as_secs_f64() * 1000.0 * 0.2;
             dirty = false;

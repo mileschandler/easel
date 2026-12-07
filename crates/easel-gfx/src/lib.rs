@@ -27,6 +27,7 @@ pub mod paint;
 pub mod path;
 pub mod pixfont;
 pub mod stage;
+pub mod svg;
 
 pub use anim::{Anim, Ctx, Ease, Key, Keyframes, Lerp, Repeat};
 pub use canvas::{Canvas, DrawOpts, Image, Pass};
@@ -38,6 +39,7 @@ pub use look::Look;
 pub use paint::{stop, Blend, Cap, Join, Paint, PatternKind, Stop, Stroke};
 pub use path::{Path, PathBuilder, Segment};
 pub use stage::{Instances, Motion, Node, Shape, Stage};
+pub use svg::Svg;
 
 /// The rasteriser underneath, for interop (e.g. [`Canvas::pixmap`]).
 pub use tiny_skia;
