@@ -33,7 +33,7 @@ const USAGE: &str = "usage:
       --summary         print the plain-text state at that moment instead of rendering
   easel open [file] [--name NAME] [--host rex|ghostty]
       Open or reuse a sibling viewer and print its name for send --to.
-      Rex: --session SESSION_ID --block BLOCK_ID (defaults to shell context).
+      Rex: --session SESSION_ID --block BLOCK_ID (interactive defaults require a verified source pane).
       Ghostty/macOS: --surface SURFACE_ID or --surface focused.
   easel play [file] [options]
       Show a scene or script live in this terminal (Sixel, Kitty graphics, or
@@ -53,9 +53,9 @@ const USAGE: &str = "usage:
       Time rendering and count bytes per frame for each backend (default: the
       scenes in ./examples). Build with --release for real numbers.
   easel send [ops...] [--to NAME]
-      Send ops to a running viewer and print one JSON reply per op. Each argument is
-      one or more ops; with no arguments (or \"-\") ops are read from stdin.
-      Exits non-zero if any op failed.
+      Stream JSON objects from stdin (or -) to a running viewer, with one reply per op.
+      Each complete object is sent immediately, including multi-line objects.
+      Positional ops are checked for valid JSON as a batch. Exits non-zero if any op fails.
   easel setup [--remove]
       Set up the terminal application (or undo it). Windows Terminal: adds an
       \"easel\" profile whose cells are exactly 10x20 pixels, so Sixel frames show
@@ -272,23 +272,19 @@ fn play(args: &[String]) -> Result<(), String> {
         Some(input) => {
             let path = Path::new(input);
             let text = std::fs::read_to_string(path).map_err(|e| format!("{input}: {e}"))?;
-            load(&text).map_err(|e| format!("{input}: {e}"))?;
             let label = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(input.clone());
             (text, path.parent().map(Path::to_path_buf).unwrap_or_default(), label)
         }
         None => (String::new(), std::env::current_dir().unwrap_or_default(), "live".to_string()),
     };
-    let fresh = || {
-        let (script, engine) = load(&source).expect("loaded once already");
-        (Animator::new(FsAssets { base: base.clone() }), script, engine)
-    };
+    let fresh = || seed_viewer(&source, &base).map_err(|e| format!("{label}: {e}"));
+    let (mut anim, mut script, mut engine) = fresh()?;
     let server = live::Server::start(&name)?;
     let mut snapshots = 0u32;
 
     let mut term = Terminal::open(force).map_err(|e| format!("terminal: {e}"))?;
     let fps = fps.unwrap_or(if term.backend() == Backend::HalfBlock { 30.0 } else { 15.0 });
     let tick = Duration::from_secs_f64(1.0 / fps);
-    let (mut anim, mut script, mut engine) = fresh();
     let (mut t, mut paused, mut dirty) = (0.0f64, false, true);
     let mut error: Option<String> = None;
     let mut last = Instant::now();
@@ -300,7 +296,7 @@ fn play(args: &[String]) -> Result<(), String> {
                 Key::Quit => return Ok(()),
                 Key::Pause => paused = !paused,
                 Key::Restart => {
-                    (anim, script, engine) = fresh();
+                    (anim, script, engine) = fresh()?;
                     (t, error) = (0.0, None);
                 }
                 Key::Other(_) => continue,
@@ -330,7 +326,7 @@ fn play(args: &[String]) -> Result<(), String> {
         last = now;
         let still = anim.is_settled() && script.done();
         if error.is_none() {
-            if let Err(e) = script.run_to(&mut anim, t) {
+            if let Err(e) = script.run_to_with(&mut anim, t, |next| engine = *next) {
                 error = Some(e.to_string());
                 dirty = true;
             }
@@ -365,20 +361,35 @@ fn play(args: &[String]) -> Result<(), String> {
 
 /// Read a script through the engine: its shorthand becomes plain timed ops.
 pub(crate) fn load(text: &str) -> Result<(Script, Engine), String> {
+    load_script(text)
+}
+
+fn load_script<T>(text: &str) -> Result<(Script<T>, Engine), String> {
     let mut engine = Engine::new();
     let ops = engine.expand_script(text)?;
-    Ok((Script::from_values(ops).map_err(|e| e.to_string())?, engine))
+    Ok((Script::with_state(ops).map_err(|e| e.to_string())?, engine))
+}
+
+type LiveScript = Script<Box<Engine>>;
+
+fn seed_viewer(source: &str, base: &Path) -> Result<(Animator, LiveScript, Engine), String> {
+    let (mut script, engine) = load_script(source)?;
+    let mut anim = Animator::new(FsAssets { base: base.to_owned() });
+    script.run_to(&mut anim, 0.0).map_err(|e| e.to_string())?;
+    Ok((anim, script, engine))
 }
 
 /// A live op from `send`: expanded by the engine, applied now, and anything it timed for
 /// later (a story's steps) scheduled on the script.
-fn live_op(engine: &mut Engine, anim: &mut Animator, script: &mut Script, line: &str) -> Reply {
+fn live_op(engine: &mut Engine, anim: &mut Animator, script: &mut LiveScript, line: &str) -> Reply {
     let v = match serde_json::from_str::<serde_json::Value>(line) {
         Ok(v) => v,
         Err(_) => return anim.apply(line),
     };
     let now = anim.clock();
-    let ops = match engine.expand(v, Some(now)) {
+    let replaces = v["op"] == "scene" || (v.get("op").is_none() && v.get("nodes").is_some());
+    let mut replacement = replaces.then(|| Box::new(engine.for_replacement()));
+    let ops = match replacement.as_deref_mut().unwrap_or(engine).expand(v, Some(now)) {
         Ok(ops) => ops,
         Err(e) => return Reply::Err(e),
     };
@@ -389,9 +400,10 @@ fn live_op(engine: &mut Engine, anim: &mut Animator, script: &mut Script, line: 
             if !r.is_ok() {
                 return r;
             }
+            if let Some(next) = replacement.take() { *engine = *next; }
             reply = r;
         } else {
-            script.push(at, op);
+            script.push_with(at, op, replacement.take());
         }
     }
     reply
@@ -424,15 +436,11 @@ fn send(args: &[String]) -> Result<bool, String> {
             s => ops.push(s.to_string()),
         }
     }
-    let text = if ops.is_empty() || ops == ["-"] {
-        let mut s = String::new();
-        std::io::Read::read_to_string(&mut std::io::stdin(), &mut s).map_err(|e| e.to_string())?;
-        s
+    if ops.is_empty() || ops == ["-"] {
+        live::send_stream(&to, std::io::stdin().lock())
     } else {
-        ops.join("
-")
-    };
-    live::send(&to, &text)
+        live::send_batch(&to, &ops.join("\n"))
+    }
 }
 
 /// Write frames as an animated PNG that loops forever.
@@ -460,4 +468,31 @@ pub(crate) fn parse_size(s: &str) -> Result<(u32, u32), String> {
         return Err(bad());
     }
     Ok((w, h))
+}
+
+#[cfg(test)]
+mod viewer_tests {
+    use super::*;
+
+    #[test]
+    fn seed_applies_initial_ops_and_reports_failures() {
+        let bad = r#"{"op":"patch","id":"missing","fill":"red"}"#;
+        assert!(seed_viewer(bad, Path::new(".")).err().unwrap().contains("missing"));
+        let (anim, _, _) = seed_viewer(r#"{"layout":"graph","nodes":["broker"]}"#, Path::new(".")).unwrap();
+        assert!(anim.summary().contains("broker rect"));
+    }
+
+    #[test]
+    fn scene_state_commits_when_the_renderer_accepts_the_replacement() {
+        let (mut anim, mut script, mut engine) = seed_viewer(r#"{"layout":"graph","nodes":["old"]}"#, Path::new(".")).unwrap();
+        let pin = r#"{"op":"add","type":"circle","id":"p","r":2,"at":"@old.top"}"#;
+        let invalid = r#"{"layout":"graph","nodes":[{"id":"broken","fill":"not-a-color"}]}"#;
+        assert!(!live_op(&mut engine, &mut anim, &mut script, invalid).is_ok());
+        let scheduled = r#"{"layout":"graph","at":3,"nodes":["new"]}"#;
+        assert!(live_op(&mut engine, &mut anim, &mut script, scheduled).is_ok());
+        assert!(live_op(&mut engine, &mut anim, &mut script, pin).is_ok());
+        script.run_to_with(&mut anim, 3.0, |next| engine = *next).unwrap();
+        assert!(anim.summary().contains("new rect"));
+        assert!(live_op(&mut engine, &mut anim, &mut script, &pin.replace("@old", "@new")).is_ok());
+    }
 }

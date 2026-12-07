@@ -140,30 +140,36 @@ pub fn connect(name: &str) -> Result<TcpStream, String> {
     Ok(s)
 }
 
-/// Send ops (JSON values, one or many, any layout) and print each reply line.
-/// Returns whether every op succeeded.
-pub fn send(name: &str, text: &str) -> Result<bool, String> {
-    let ops: Vec<Value> = serde_json::Deserializer::from_str(text)
-        .into_iter::<Value>()
-        .enumerate()
-        .map(|(i, v)| v.map_err(|e| format!("op {}: not valid JSON: {e}", i + 1)))
-        .collect::<Result<_, _>>()?;
-    if ops.is_empty() {
-        return Err("nothing to send".into());
-    }
-    let stream = connect(name)?;
-    let mut w = stream.try_clone().map_err(|e| e.to_string())?;
-    let mut r = BufReader::new(stream);
+/// Read one complete JSON value at a time, including pretty-printed objects.
+pub fn send_stream(name: &str, input: impl io::Read) -> Result<bool, String> {
+    let ops = serde_json::Deserializer::from_reader(input).into_iter::<Value>();
+    send_ops(name, numbered(ops))
+}
+
+/// Validate all positional arguments before changing the viewer.
+pub fn send_batch(name: &str, text: &str) -> Result<bool, String> {
+    let ops = serde_json::Deserializer::from_str(text).into_iter::<Value>();
+    let batch: Vec<Value> = numbered(ops).collect::<Result<_, _>>()?;
+    send_ops(name, batch.into_iter().map(Ok))
+}
+
+fn numbered(ops: impl Iterator<Item = serde_json::Result<Value>>) -> impl Iterator<Item = Result<Value, String>> {
+    ops.enumerate().map(|(i, op)| op.map_err(|e| format!("op {}: {e}", i + 1)))
+}
+
+fn send_ops(name: &str, mut ops: impl Iterator<Item = Result<Value, String>>) -> Result<bool, String> {
+    let first = ops.next().ok_or("nothing to send")??;
+    let mut stream = BufReader::new(connect(name)?);
+    let mut output = io::stdout().lock();
     let mut all_ok = true;
-    for op in ops {
-        writeln!(w, "{op}").map_err(|e| e.to_string())?;
+    for op in std::iter::once(Ok(first)).chain(ops) {
+        writeln!(stream.get_mut(), "{}", op?).map_err(|e| format!("send: {e}"))?;
         let mut reply = String::new();
-        r.read_line(&mut reply).map_err(|e| format!("no reply: {e}"))?;
-        if reply.is_empty() {
+        if stream.read_line(&mut reply).map_err(|e| format!("no reply: {e}"))? == 0 {
             return Err("the viewer closed the connection".into());
         }
         all_ok &= reply.starts_with(r#"{"ok":true"#);
-        print!("{reply}");
+        output.write_all(reply.as_bytes()).and_then(|_| output.flush()).map_err(|e| format!("stdout: {e}"))?;
     }
     Ok(all_ok)
 }

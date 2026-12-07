@@ -143,6 +143,16 @@ them: they remove most of the numbers you would otherwise get wrong.
   (`12` or `"40 12 12"`), `align` (start, center, end across), `justify` (start, center,
   end, between along). A layout node with no `type` is an invisible frame; with a type
   (a rect) it draws itself and holds its children. A top-level frame with no x, y is centred.
+- **Graph layout:** Set `"layout":"graph"` at scene level for left-to-right flow, or
+  `"layout":{"type":"graph","direction":"down"}` for top-to-bottom flow. List each
+  vertex in `nodes` as an ID string, a card such as `{"id":"q","label":"Queue"}`,
+  or a node with a measurable shape. Edges use the ordinary `["a","b"]` or
+  `{"from":"a","to":"b",...}` forms. Layers follow dependencies, including branches
+  and joins. Feedback edges retain their direction, and disconnected components
+  are packed separately. The graph sets top-level positions and derives its canvas
+  from the bounds. An explicit canvas sets a minimum size. Edges use the usual
+  straight connectors and support labels, styling and `edge:a->b` animation paths.
+  Layout runs on each graph scene document. Send a revised graph to reflow it.
 - **Pins:** `"at":"@q.top"` puts a node's centre on another node's side (`center top bottom
   left right top-left top-right bottom-left bottom-right`), with `dx`, `dy`.
 - **Links:** `"links":[{"from":["a","b"],"to":"c","stroke":"accent"}]` on the scene draws

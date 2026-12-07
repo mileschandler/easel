@@ -36,9 +36,11 @@ easel send --to "$viewer" '{"op":"patch","id":"q","label":"queue (7)","fill":"#e
 
 `open` returns the viewer name once the live channel answers. Run it from the same anchor
 again to reuse its viewer and preserve the scene. A file seeds a newly opened viewer.
-Use `--name NAME` to choose a different viewer. Press **q** in the viewer to quit.
+If you move the viewer to another tab, opening again with the default name creates a
+new sibling. An explicitly named viewer reports its placement conflict so you can
+choose another name or move it back. Use `--name NAME` to choose a different viewer. Press **q** in the viewer to quit.
 
-* **Rex:** The split opens to the right and leaves focus on the agent. For background
+* **Rex:** The split opens to the right and leaves focus on the agent. Interactive opens verify the inherited pane. For background
   agents pass `--host rex --session SESSION_ID --block BLOCK_ID` using the task’s
   recorded source pane. Run Easel on the Rex host that owns the pane; `send` uses
   loopback and the local user's session directory.
@@ -47,6 +49,50 @@ Use `--name NAME` to choose a different viewer. Press **q** in the viewer to qui
   the current focus, use `--surface focused`. A foreground script can obtain the ID with
   `osascript -e 'tell application "Ghostty" to get id of focused terminal of selected tab of front window'`.
   macOS may ask for Automation access. Both hosts use normal terminal graphics.
+
+## Render as you write
+
+Open a viewer, start one sender, and enter the following objects one at a time.
+Each update appears when you finish the object and press Enter.
+
+```sh
+viewer=$(easel open --name sketch)
+easel send --to "$viewer"
+```
+
+```jsonl
+{"op":"scene","canvas":[320,180],"nodes":[]}
+{"op":"add","id":"api","type":"rect","x":40,"y":60,"w":100,"h":42,"label":"API"}
+{"op":"patch","id":"api","label":"API online","fill":"good"}
+```
+
+For an agent or script, keep the sender's stdin open. Write and flush an object,
+then read one JSON reply line from stdout before writing the next update. A pipe
+forwards the object as soon as its closing brace arrives. Multi-line objects
+work too. To keep a replayable copy of one-object-per-line output as you draw:
+
+```sh
+your-scene-generator | tee sketch.jsonl | easel send --to "$viewer"
+```
+
+A viewer error returns `"ok":false` and the stream accepts the next operation.
+Malformed JSON stops the sender and reports the operation number. Earlier updates
+stay visible. Close stdin to finish the stream and leave the viewer running.
+The sender exits nonzero if any operation failed.
+
+## Draw a graph from nodes and edges
+
+Set `"layout":"graph"` on a scene. Easel sizes the cards from their labels,
+places connected nodes in layers, and fits the canvas around the result.
+
+```json
+{"layout":"graph","nodes":["buoy","broker","archive","alert"],"edges":[["buoy","broker"],["broker","archive"],["broker","alert"]]}
+```
+
+Render the [Stormwire example](examples/stormwire-graph.json) with
+`easel render examples/stormwire-graph.json`, or stream it to a running viewer
+with `easel send --to "$viewer" < examples/stormwire-graph.json`. Send the full
+updated graph to lay it out again after adding a service or connection.
 
 ## Build
 

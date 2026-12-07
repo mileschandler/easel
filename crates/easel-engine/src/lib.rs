@@ -13,6 +13,7 @@ use std::collections::{HashMap, HashSet};
 use serde_json::{json, Map, Value};
 
 mod geom;
+mod graph;
 mod story;
 pub mod subst;
 
@@ -24,7 +25,7 @@ pub const CAM: &str = "_cam";
 /// Node kinds that need `x` and `y` (filled in as 0 when missing).
 const XY: &[&str] = &["rect", "circle", "ellipse", "line", "arc", "text", "image", "svg", "shader", "sprite"];
 
-const SCENE_KEYS: &[&str] = &["op", "at", "let", "defs", "canvas", "view", "safe", "background", "look", "nodes", "edges", "links"];
+const SCENE_KEYS: &[&str] = &["op", "at", "let", "defs", "canvas", "view", "safe", "background", "look", "nodes", "edges", "links", "layout"];
 
 type R<T> = Result<T, String>;
 
@@ -104,6 +105,25 @@ pub fn documents(text: &str) -> R<Vec<Value>> {
         .collect()
 }
 
+fn translate_coord(v: &mut Value, delta: f64) {
+    if let Some(n) = v.as_f64() {
+        *v = json!(round(n + delta, 2));
+    } else if let Some(keys) = v.get_mut("keys").and_then(Value::as_array_mut) {
+        for key in keys {
+            if let Some(value) = key.get_mut(1) { translate_coord(value, delta); }
+        }
+    } else if let Some(expr) = v.as_str().and_then(|s| s.strip_prefix('=')) {
+        *v = json!(format!("=({expr}) + ({delta})"));
+    }
+}
+
+fn check_resolved(v: &Value) -> R<()> {
+    if let Some(name) = subst::leftover(v) {
+        return Err(format!("nothing is named \"{name}\": define it in \"let\" (or as an argument of the def that uses it)"));
+    }
+    Ok(())
+}
+
 impl Engine {
     pub fn new() -> Engine {
         Engine {
@@ -119,6 +139,11 @@ impl Engine {
             auto: 0,
             end: 0.0,
         }
+    }
+
+    /// Stage a replacement scene independently until the viewer has accepted it.
+    pub fn for_replacement(&self) -> Self {
+        Self { auto: self.auto, end: self.end, ..Self::new() }
     }
 
     /// Expand a whole script into plain ops, each with its absolute `"at"`.
@@ -153,7 +178,13 @@ impl Engine {
         let ops = match op.as_str() {
             "scene" => {
                 let t = at.unwrap_or(base);
-                vec![(t, self.scene(&o)?)]
+                // A rejected replacement (e.g. a graph with a missing endpoint) must
+                // leave the active viewer's anchors, definitions and routes usable.
+                let mut next = self.for_replacement();
+                let scene = next.scene(&o)?;
+                check_resolved(&scene)?;
+                *self = next;
+                return Ok(vec![(t, scene)]);
             }
             "story" => {
                 let t = at.or(now).unwrap_or(self.end);
@@ -181,9 +212,7 @@ impl Engine {
             }
         };
         for (_, v) in &ops {
-            if let Some(name) = subst::leftover(v) {
-                return Err(format!("nothing is named \"{name}\": define it in \"let\" (or as an argument of the def that uses it)"));
-            }
+            check_resolved(v)?;
         }
         Ok(ops)
     }
@@ -236,8 +265,17 @@ impl Engine {
             Some(Value::Array(a)) => a.clone(),
             Some(_) => return Err("\"nodes\" must be a list".into()),
         };
-        let items = self.prep_list(&nodes)?;
-        let placed = self.place_top(items)?;
+        let placed = match o.get("layout") {
+            None => {
+                let items = self.prep_list(&nodes)?;
+                self.place_top(items)?
+            }
+            Some(layout) => {
+                let direction = graph::Direction::parse(&self.lets_in(layout))?;
+                let edges = o.get("edges").map(|v| self.lets_in(v));
+                self.place_graph(&nodes, edges.as_ref(), direction, o.contains_key("canvas"))?
+            }
+        };
         let links = self.links(o.get("links"))?;
 
         let mut scene = Map::new();
@@ -544,8 +582,22 @@ impl Engine {
         }
         if it.kind.is_some() {
             if let Some(tl) = tl {
-                it.props.insert("x".into(), json!(round(tl.0 + it.origin.0, 2)));
-                it.props.insert("y".into(), json!(round(tl.1 + it.origin.1, 2)));
+                if it.kind.as_deref() == Some("line") {
+                    // Lines store both endpoints in parent coordinates.
+                    for (a, b, start) in [("x", "x2", tl.0 + it.origin.0), ("y", "y2", tl.1 + it.origin.1)] {
+                        if let Some(old) = geom::num(it.props.get(a)) {
+                            let delta = start - old;
+                            if delta != 0.0 {
+                                for key in [a, b] {
+                                    if let Some(v) = it.props.get_mut(key) { translate_coord(v, delta); }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    it.props.insert("x".into(), json!(round(tl.0 + it.origin.0, 2)));
+                    it.props.insert("y".into(), json!(round(tl.1 + it.origin.1, 2)));
+                }
             }
             if it.kind.as_deref() == Some("text") {
                 if let Some(c) = it.props.get("chars") {

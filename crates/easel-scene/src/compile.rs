@@ -86,9 +86,9 @@ pub fn compile(scene: &Scene, assets: &mut AssetCache) -> Result<Compiled, Error
         _ => Font::default(),
     };
     let mut c = Compiler { assets, warnings: Vec::new(), anchors: HashMap::new(), scene, font };
-    let zero: Offset = Arc::new(|_| Point::ZERO);
+    let root: Space = Arc::new(|_| Transform::IDENTITY);
     for n in &scene.nodes {
-        c.anchor(n, 0.0, zero.clone())?;
+        c.anchor(n, 0.0, root.clone())?;
     }
     let mut stage = Stage::new(scene.canvas.0, scene.canvas.1);
     stage.background = scene.background;
@@ -97,7 +97,7 @@ pub fn compile(scene: &Scene, assets: &mut AssetCache) -> Result<Compiled, Error
         None => easel_gfx::Look::house(),
     };
     for n in &scene.nodes {
-        let node = c.node(n, 0.0, zero.clone())?;
+        let node = c.node(n, 0.0, root.clone())?;
         stage.nodes.push(node);
     }
     for e in &scene.edges {
@@ -146,6 +146,23 @@ impl Anchor {
         }
     }
 
+    fn in_world(self, transform: Transform) -> Self {
+        if transform.is_identity() { return self; }
+        let center = self.center();
+        let world = transform.apply(center);
+        if let Anchor::Point(_) = self { return Anchor::Point(world); }
+        let bounds = self.bounds();
+        let u = transform.apply(center + pt(bounds.w / 2.0, 0.0)) - world;
+        let v = transform.apply(center + pt(0.0, bounds.h / 2.0)) - world;
+        match self {
+            Anchor::Ellipse(..) => Anchor::Ellipse(world, u.x.hypot(v.x), u.y.hypot(v.y)),
+            _ => {
+                let (rx, ry) = (u.x.abs() + v.x.abs(), u.y.abs() + v.y.abs());
+                Anchor::Rect(Rect::new(world.x - rx, world.y - ry, 2.0 * rx, 2.0 * ry))
+            }
+        }
+    }
+
     fn bounds(&self) -> Rect {
         match *self {
             Anchor::Rect(r) => r,
@@ -171,7 +188,7 @@ pub fn endpoints(a: Anchor, b: Anchor) -> (Point, Point) {
     (ca + u * ra, cb - u * rb)
 }
 
-type Offset = Arc<dyn Fn(f64) -> Point + Send + Sync>;
+type Space = Arc<dyn Fn(f64) -> Transform + Send + Sync>;
 type AnchorFn = Arc<dyn Fn(f64) -> Anchor + Send + Sync>;
 
 struct Compiler<'a> {
@@ -245,6 +262,21 @@ fn at(a: &Anim<f32>, t: f64, born: f64) -> f32 {
     a.sample(&Ctx { t, life: t - born, ..Default::default() })
 }
 
+/// The same local-to-parent transform used when drawing a group.
+fn group_space(p: &Props, x: &Anim<f32>, y: &Anim<f32>, born: f64, parent: Space) -> Result<Space, Error> {
+    let mut group = Node::group(p.id);
+    group.x = x.clone();
+    group.y = y.clone();
+    group.scale = p.num("scale", 1.0)?;
+    group.scale_x = p.num("scale_x", 1.0)?;
+    group.scale_y = p.num("scale_y", 1.0)?;
+    group.rotate = p.num("rotate", 0.0)?;
+    Ok(Arc::new(move |t| {
+        let local = group.local_transform(&Ctx { t, life: t - born, ..Default::default() });
+        parent(t).pre(local)
+    }))
+}
+
 impl Compiler<'_> {
     /// The font a text or label asks for (`font`: pixel or mono), else the scene's.
     fn font_of(&self, p: &Props) -> Result<Font, Error> {
@@ -257,11 +289,10 @@ impl Compiler<'_> {
     }
 
     /// Build the anchor functions for `n` and its children.
-    fn anchor(&mut self, n: &SNode, _parent_born: f64, offset: Offset) -> Result<(), Error> {
+    fn anchor(&mut self, n: &SNode, _parent_born: f64, space: Space) -> Result<(), Error> {
         let p = Props { id: &n.id, o: &n.props };
         let born = n.born + p.secs("start")?.unwrap_or(0.0);
         let (x, y) = (p.num("x", 0.0)?, p.num("y", 0.0)?);
-        let off = offset.clone();
         let boxed = matches!(n.kind, Kind::Rect | Kind::Image | Kind::Svg | Kind::Sprite) || (n.kind == Kind::Shader && p.get("r").is_none());
         let kind = if boxed { Kind::Rect } else { n.kind };
         let f: AnchorFn = match kind {
@@ -274,32 +305,28 @@ impl Compiler<'_> {
                     _ => (p.num("w", 0.0)?, p.num("h", 0.0)?),
                 };
                 Arc::new(move |t| {
-                    let o = off(t);
-                    Anchor::Rect(Rect::new(o.x + at(&x, t, born), o.y + at(&y, t, born), at(&w, t, born), at(&h, t, born)))
+                    Anchor::Rect(Rect::new(at(&x, t, born), at(&y, t, born), at(&w, t, born), at(&h, t, born)))
                 })
             }
             Kind::Circle | Kind::Arc | Kind::Shader => {
                 let r = p.num("r", 0.0)?;
                 Arc::new(move |t| {
-                    let o = off(t);
                     let rr = at(&r, t, born);
-                    Anchor::Ellipse(pt(o.x + at(&x, t, born), o.y + at(&y, t, born)), rr, rr)
+                    Anchor::Ellipse(pt(at(&x, t, born), at(&y, t, born)), rr, rr)
                 })
             }
             Kind::Ellipse => {
                 let (rx, ry) = (p.num("rx", 0.0)?, p.num("ry", 0.0)?);
                 Arc::new(move |t| {
-                    let o = off(t);
-                    Anchor::Ellipse(pt(o.x + at(&x, t, born), o.y + at(&y, t, born)), at(&rx, t, born), at(&ry, t, born))
+                    Anchor::Ellipse(pt(at(&x, t, born), at(&y, t, born)), at(&rx, t, born), at(&ry, t, born))
                 })
             }
             Kind::Line => {
                 let (x2, y2) = (p.num("x2", 0.0)?, p.num("y2", 0.0)?);
                 Arc::new(move |t| {
-                    let o = off(t);
                     let a = pt(at(&x, t, born), at(&y, t, born));
                     let b = pt(at(&x2, t, born), at(&y2, t, born));
-                    Anchor::Point(o + a.lerp(b, 0.5))
+                    Anchor::Point(a.lerp(b, 0.5))
                 })
             }
             Kind::Text => {
@@ -307,17 +334,16 @@ impl Compiler<'_> {
                 let style = text_style(&p)?;
                 let font = self.font_of(&p)?;
                 Arc::new(move |t| {
-                    let o = off(t);
                     let s = txt.sample(&Ctx { t, life: t - born, ..Default::default() });
                     let b = font.measure(&s, &style);
-                    let at_p = o + pt(at(&x, t, born), at(&y, t, born));
+                    let at_p = pt(at(&x, t, born), at(&y, t, born));
                     Anchor::Rect(Rect::new(at_p.x + b.x, at_p.y + b.y, b.w, b.h))
                 })
             }
             Kind::Polygon | Kind::Path => {
                 let path = self.outline(n, &p)?;
                 Arc::new(move |t| {
-                    let o = off(t) + pt(at(&x, t, born), at(&y, t, born));
+                    let o = pt(at(&x, t, born), at(&y, t, born));
                     match path.sample(&Ctx { t, life: t - born, ..Default::default() }).bounds() {
                         Some(b) => Anchor::Rect(Rect::new(b.x + o.x, b.y + o.y, b.w, b.h)),
                         None => Anchor::Point(o),
@@ -325,10 +351,7 @@ impl Compiler<'_> {
                 })
             }
             Kind::Group => {
-                let inner: Offset = {
-                    let (x, y, off) = (x.clone(), y.clone(), off.clone());
-                    Arc::new(move |t| off(t) + pt(at(&x, t, born), at(&y, t, born)))
-                };
+                let inner = group_space(&p, &x, &y, born, space.clone())?;
                 for c in &n.children {
                     self.anchor(c, born, inner.clone())?;
                 }
@@ -341,12 +364,16 @@ impl Compiler<'_> {
                     }
                     match b {
                         Some(r) => Anchor::Rect(r),
-                        None => Anchor::Point(inner(t)),
+                        None => Anchor::Point(inner(t).apply(Point::ZERO)),
                     }
                 })
             }
         };
-        self.anchors.insert(n.id.clone(), f);
+        // Group bounds already enclose their children in world space.
+        let world: AnchorFn = if kind == Kind::Group { f } else {
+            Arc::new(move |t| f(t).in_world(space(t)))
+        };
+        self.anchors.insert(n.id.clone(), world);
         Ok(())
     }
 
@@ -397,7 +424,7 @@ impl Compiler<'_> {
 
     // -------------------------------------------------------------- nodes
 
-    fn node(&mut self, n: &SNode, parent_born: f64, offset: Offset) -> Result<Node, Error> {
+    fn node(&mut self, n: &SNode, parent_born: f64, space: Space) -> Result<Node, Error> {
         let p = Props { id: &n.id, o: &n.props };
         let start = p.secs("start")?.unwrap_or(0.0);
         let born = n.born + start;
@@ -506,10 +533,7 @@ impl Compiler<'_> {
                 (Shape::Text { text: txt, font, style, shown }, (x.clone(), y.clone()), bb, Point::ZERO)
             }
             Kind::Group => {
-                let inner: Offset = {
-                    let (x, y, off) = (x.clone(), y.clone(), offset.clone());
-                    Arc::new(move |t| off(t) + pt(at(&x, t, born), at(&y, t, born)))
-                };
+                let inner = group_space(&p, &x, &y, born, space.clone())?;
                 for c in &n.children {
                     kids.push(self.node(c, born, inner.clone())?);
                 }
@@ -709,7 +733,7 @@ impl Compiler<'_> {
         }
 
         if let Some(f) = p.get("follow") {
-            node.motion = Some(self.follow(f, &p, offset.clone())?);
+            node.motion = Some(self.follow(f, &p, space.clone())?);
         }
         if let Some(c) = p.get("copies") {
             let k = c.as_u64().filter(|k| *k >= 1 && *k as f64 <= MAX_COPIES);
@@ -748,7 +772,7 @@ impl Compiler<'_> {
         Ok(node)
     }
 
-    fn follow(&self, v: &Value, p: &Props, offset: Offset) -> Result<easel_gfx::Motion, Error> {
+    fn follow(&self, v: &Value, p: &Props, space: Space) -> Result<easel_gfx::Motion, Error> {
         let e = |m: &str| p.e(format!("\"follow\": {m}"));
         let Value::Object(o) = v else {
             return Err(e("must be an object like {\"path\":\"edge:a->b\",\"duration\":1}"));
@@ -767,8 +791,7 @@ impl Compiler<'_> {
                 let (fa, fb) = (self.anchors[a].clone(), self.anchors[b].clone());
                 Anim::func(move |cx: &Ctx| {
                     let (s, t) = endpoints(fa(cx.t), fb(cx.t));
-                    let o = offset(cx.t);
-                    Path::line(s - o, t - o)
+                    space(cx.t).invert().map_or_else(Path::empty, |local| Path::line(local.apply(s), local.apply(t)))
                 })
             }
             Some(d) => value::path(&Value::from(d), "follow.path").map_err(|m| p.e(m))?,
@@ -1133,3 +1156,31 @@ fn placeholder(id: &str, r: Rect) -> Node {
         .child(Node::path(format!("{id}#missingx"), cross).stroke(bad, Stroke::new(1.5)))
 }
 
+
+#[cfg(test)]
+mod camera_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn camera_transforms_edges_and_followers_in_the_same_space() {
+        let scene = Scene::from_value(&json!({"nodes":[
+            {"id":"cam","type":"group","x":10,"y":15,"scale":2,"children":[
+                {"type":"rect","id":"a","x":10,"y":10,"w":20,"h":10},
+                {"type":"rect","id":"b","x":60,"y":10,"w":20,"h":10},
+                {"type":"circle","id":"dot","x":0,"y":0,"r":2,
+                 "follow":{"path":"edge:a->b","progress":0.0}}
+            ]}],"edges":[{"from":"a","to":"b","arrow":false}]}), 0.0).unwrap();
+        let stage = compile(&scene, &mut AssetCache::new(NoAssets)).unwrap().stage;
+        let Shape::Path(edge) = &stage.nodes[1].shape else { panic!("expected edge") };
+        let cx = Ctx::default();
+        let start = edge.sample(&cx).point_at(0.0).0;
+        let end = edge.sample(&cx).point_at(1.0).0;
+        assert_eq!(start, pt(70.0 + EDGE_GAP, 45.0));
+        assert_eq!(end, pt(130.0 - EDGE_GAP, 45.0));
+        let camera = &stage.nodes[0];
+        let dot = &camera.children[2];
+        let local = dot.local_transform(&cx).apply(Point::ZERO);
+        assert_eq!(camera.local_transform(&cx).apply(local), start);
+    }
+}

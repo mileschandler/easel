@@ -51,6 +51,39 @@ impl Pane {
         })
     }
 
+    /// Check that an inherited Rex block actually owns the caller's terminal.
+    pub fn verify_interactive_rex(&self) -> Result<(), String> {
+        let Self::Rex { session, block } = self else {
+            return Err("expected Rex block".into());
+        };
+        let hint = "cannot verify inherited Rex pane; pass the task's --block BLOCK_ID";
+        let reply = output(
+            Command::new("rex").args(["block", "call", "-s", session, "-b", block, "process"]),
+        )
+        .map_err(|_| hint)?;
+        let info: serde_json::Value = serde_json::from_str(&reply).map_err(|_| hint)?;
+        let pid = u64::from(std::process::id());
+        if info["foreground"]["pid"].as_u64() == Some(pid)
+            || info["child"]["pid"].as_u64() == Some(pid)
+        {
+            return Ok(());
+        }
+        #[cfg(unix)]
+        {
+            let child = info["child"]["pid"].as_u64().ok_or(hint)?;
+            let terms =
+                output(Command::new("ps").args(["-p", &format!("{pid},{child}"), "-o", "tty="]))
+                    .map_err(|_| hint)?;
+            let mut rows = terms.split_whitespace();
+            if let (Some(ours), Some(theirs), None) = (rows.next(), rows.next(), rows.next()) {
+                if ours == theirs && !ours.contains('?') && ours != "-" {
+                    return Ok(());
+                }
+            }
+        }
+        Err(hint.into())
+    }
+
     /// Resolve a Ghostty ID, or snapshot the focused surface when requested.
     pub fn ghostty(surface: &str) -> Result<Self, String> {
         if !cfg!(target_os = "macos") {
@@ -69,6 +102,45 @@ impl Pane {
         match self {
             Self::Rex { block, .. } => format!("rex-{}", block.trim_start_matches("block:")),
             Self::Ghostty(id) => format!("ghostty-{}", id.to_ascii_lowercase()),
+        }
+    }
+
+    /// Whether a live viewer still occupies the same host tab as its source.
+    pub fn shares_tab(&self, viewer: &str) -> Result<bool, String> {
+        match self {
+            Self::Rex { session, block } => {
+                let reply =
+                    output(Command::new("rex").args(["session", "inspect", "--json", session]))?;
+                let view: serde_json::Value =
+                    serde_json::from_str(&reply).map_err(|e| e.to_string())?;
+                for window in view["windows"]
+                    .as_array()
+                    .ok_or("Rex returned no windows")?
+                {
+                    let ids = || {
+                        window["layers"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .flat_map(|layer| layer["blocks"].as_array().into_iter().flatten())
+                            .filter_map(|entry| entry["block_id"].as_str())
+                    };
+                    if ids().any(|id| id == block) {
+                        return Ok(ids().any(|id| id == viewer));
+                    }
+                }
+                Err(format!("source {block} is no longer in {session}"))
+            }
+            Self::Ghostty(source) => {
+                let result = output(Command::new("/usr/bin/osascript").args([
+                    "-e",
+                    include_str!("same-tab.applescript"),
+                    "--",
+                    source,
+                    viewer,
+                ]))?;
+                Ok(result == "true")
+            }
         }
     }
 

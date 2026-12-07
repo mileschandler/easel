@@ -1,0 +1,17 @@
+{
+  "layout": {"type": "graph", "direction": "down"},
+  "background": "#101e2c",
+  "look": {"font": "pixel"},
+  "nodes": [
+    {"id": "buoy", "label": "Buoy 07", "fill": "#a7dcc1"},
+    {"id": "radar", "label": "Coastal radar", "fill": "#a7dcc1"},
+    {"id": "mqtt", "label": "MQTT broker", "fill": "#6995a4"},
+    {"id": "worker", "label": "Stream worker", "fill": "#eebe79"},
+    {"id": "db", "label": "Timescale", "fill": "#a7dcc1"},
+    {"id": "radio", "label": "Harbor radio", "fill": "#e99d80"}
+  ],
+  "edges": [
+    ["buoy", "mqtt"], ["radar", "mqtt"], ["mqtt", "worker"],
+    ["worker", "db"], {"from": "worker", "to": "radio", "stroke": "#e99d80"}
+  ]
+}

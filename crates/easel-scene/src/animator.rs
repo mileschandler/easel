@@ -509,8 +509,8 @@ fn current(n: &SNode, k: &str, cx: &Ctx) -> Result<Value, String> {
 
 /// A script: ops with optional `"at"` times in seconds, replayed on the animator clock.
 #[derive(Clone, Debug)]
-pub struct Script {
-    ops: Vec<(f64, Value)>,
+pub struct Script<T = ()> {
+    ops: Vec<(f64, Value, Option<T>)>,
     next: usize,
 }
 
@@ -529,6 +529,13 @@ impl Script {
 
     /// A script from ops already read; each may have `"at"`.
     pub fn from_values(values: Vec<Value>) -> Result<Script, Error> {
+        Script::with_state(values)
+    }
+}
+
+impl<T> Script<T> {
+    /// Build a script that can carry caller state alongside subsequently scheduled operations.
+    pub fn with_state(values: Vec<Value>) -> Result<Self, Error> {
         let mut ops = Vec::new();
         for (i, mut v) in values.into_iter().enumerate() {
             if let Some(o) = v.as_object_mut() {
@@ -540,7 +547,7 @@ impl Script {
                 None => 0.0,
                 Some(t) => t.as_f64().filter(|t| *t >= 0.0).ok_or_else(|| Error(format!("op {}: \"at\" must be a time in seconds", i + 1)))?,
             };
-            ops.push((at, v));
+            ops.push((at, v, None));
         }
         ops.sort_by(|a, b| a.0.total_cmp(&b.0));
         Ok(Script { ops, next: 0 })
@@ -548,14 +555,19 @@ impl Script {
 
     /// Run to clock time `t`, applying ops as their times come up. Errors name the op.
     pub fn run_to(&mut self, a: &mut Animator, t: f64) -> Result<(), Error> {
+        self.run_to_with(a, t, |_| {})
+    }
+
+    /// Commit the associated caller state only after the corresponding operation succeeds.
+    pub fn run_to_with(&mut self, a: &mut Animator, t: f64, mut commit: impl FnMut(T)) -> Result<(), Error> {
         loop {
             match self.ops.get(self.next) {
-                Some((at, _)) if *at <= t + 1e-9 => {
-                    let (at, op) = self.ops[self.next].clone();
-                    a.advance(at - a.clock());
+                Some((at, op, _)) if *at <= t + 1e-9 => {
+                    a.advance(*at - a.clock());
                     if let Reply::Err(e) = a.apply_value(op.clone()) {
                         return Err(Error(format!("op at {at}s ({}): {e}", op.get("op").and_then(Value::as_str).unwrap_or("?"))));
                     }
+                    if let Some(state) = self.ops[self.next].2.take() { commit(state); }
                     self.next += 1;
                 }
                 _ => break,
@@ -567,13 +579,18 @@ impl Script {
 
     /// Schedule one more op at clock time `at` (after any already due then).
     pub fn push(&mut self, at: f64, op: Value) {
-        let i = self.next + self.ops[self.next..].iter().take_while(|(t, _)| *t <= at).count();
-        self.ops.insert(i, (at, op));
+        self.push_with(at, op, None);
+    }
+
+    /// Queue an operation and its optional state in the same order.
+    pub fn push_with(&mut self, at: f64, op: Value, state: Option<T>) {
+        let i = self.next + self.ops[self.next..].iter().take_while(|(t, _, _)| *t <= at).count();
+        self.ops.insert(i, (at, op, state));
     }
 
     /// When the last op is due, in seconds (0 for a script of one scene).
     pub fn end(&self) -> f64 {
-        self.ops.last().map(|(t, _)| *t).unwrap_or(0.0)
+        self.ops.last().map(|(t, _, _)| *t).unwrap_or(0.0)
     }
 
     /// Whether every op has been applied.
@@ -593,7 +610,7 @@ mod tests {
         s.push(2.0, json!({"op":"patch","id":"c"}));
         s.push(3.0, json!({"op":"patch","id":"d"}));
         s.push(0.5, json!({"op":"patch","id":"e"})); // already due: runs next
-        let ids: Vec<&str> = s.ops[s.next..].iter().map(|(_, o)| o["id"].as_str().unwrap()).collect();
+        let ids: Vec<&str> = s.ops[s.next..].iter().map(|(_, o, _)| o["id"].as_str().unwrap()).collect();
         assert_eq!(ids, ["e", "c", "b", "d"]);
     }
 }

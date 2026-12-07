@@ -44,10 +44,19 @@ pub fn open(args: &[String]) -> Result<String, String> {
     });
     let pane = match host {
         Some("rex") if surface.is_none() => {
-            let block = block
-                .or_else(|| env::var("REX_BLOCK").ok())
-                .ok_or("pass --block BLOCK_ID")?;
-            Pane::rex(session.as_deref(), block)?
+            let implicit = block.is_none();
+            let block = if let Some(block) = block {
+                block
+            } else if std::io::stdin().is_terminal() {
+                env::var("REX_BLOCK").map_err(|_| "pass --block BLOCK_ID")?
+            } else {
+                return Err("background Rex callers must pass the task's --block BLOCK_ID".into());
+            };
+            let pane = Pane::rex(session.as_deref(), block)?;
+            if implicit {
+                pane.verify_interactive_rex()?;
+            }
+            pane
         }
         Some("ghostty") if session.is_none() && block.is_none() => {
             let target = surface
@@ -65,10 +74,32 @@ pub fn open(args: &[String]) -> Result<String, String> {
         }
     };
     let anchor = pane.viewer_name();
-    let name = name.unwrap_or_else(|| anchor.clone());
-    live::check_name(&name)?;
     let dir = live::sessions_dir();
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let mut candidate = name.clone().unwrap_or_else(|| anchor.clone());
+    for suffix in 2.. {
+        live::check_name(&candidate)?;
+        if open_at(&pane, &anchor, &candidate, &dir, scene.as_deref())? {
+            return Ok(candidate);
+        }
+        if name.is_some() {
+            return Err(format!(
+                "viewer {candidate} is in another tab; move it back or choose a different --name"
+            ));
+        }
+        candidate = format!("{anchor}-{suffix}");
+    }
+    unreachable!()
+}
+
+// False means the live viewer was moved away from this source tab.
+fn open_at(
+    pane: &Pane,
+    anchor: &str,
+    name: &str,
+    dir: &std::path::Path,
+    scene: Option<&std::path::Path>,
+) -> Result<bool, String> {
     // Serialize even the readiness check: concurrent agents must not both create a split.
     let lock = File::options()
         .create(true)
@@ -78,30 +109,43 @@ pub fn open(args: &[String]) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     lock.lock().map_err(|e| e.to_string())?;
     let record = dir.join(format!("{name}.pane.json"));
-    if let Ok(stream) = live::connect(&name) {
-        viewer_pid(&name, &anchor)?;
+    if let Ok(stream) = live::connect(name) {
+        let pid = viewer_pid(name, anchor)?;
+        let bytes = fs::read(&record)
+            .map_err(|e| format!("cannot verify placement of viewer {name}: {e}"))?;
+        let entry: Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        if entry["pid"].as_u64() != Some(pid) || entry["anchor"] != anchor {
+            return Err(format!(
+                "placement record for viewer {name} is stale; choose a different --name"
+            ));
+        }
+        let id = entry["pane"]
+            .as_str()
+            .ok_or("viewer record has no pane ID")?;
+        if !pane.shares_tab(id)? {
+            return Ok(false);
+        }
         ready(stream)?;
-        return Ok(name);
+        return Ok(true);
     }
-    let file = scene
-        .map(fs::canonicalize)
-        .transpose()
-        .map_err(|e| format!("scene: {e}"))?;
+    let cwd = env::current_dir().map_err(|e| e.to_string())?;
+    // Retain the user-visible scene directory for relative assets, even for symlinks.
+    let file = scene.map(|path| cwd.join(path));
     if let Some(path) = &file {
         let source = fs::read_to_string(path).map_err(|e| format!("scene: {e}"))?;
-        crate::load(&source)?;
+        crate::seed_viewer(&source, path.parent().unwrap_or(&cwd))
+            .map_err(|e| format!("{}: {e}", path.display()))?;
     }
     let exe = env::current_exe().map_err(|e| e.to_string())?;
-    let cwd = env::current_dir().map_err(|e| e.to_string())?;
     let dir = fs::canonicalize(dir).map_err(|e| e.to_string())?;
-    let id = pane.launch(&exe, &cwd, file.as_deref(), &name, &dir)?;
+    let id = pane.launch(&exe, &cwd, file.as_deref(), name, &dir)?;
     let deadline = Instant::now() + Duration::from_secs(12);
     loop {
-        if let Ok(stream) = live::connect(&name) {
-            let entry = json!({"anchor": anchor, "pane": id, "pid": viewer_pid(&name, &anchor)?});
+        if let Ok(stream) = live::connect(name) {
+            let entry = json!({"anchor": anchor, "pane": id, "pid": viewer_pid(name, anchor)?});
             fs::write(&record, entry.to_string()).map_err(|e| e.to_string())?;
             ready(stream)?;
-            return Ok(name);
+            return Ok(true);
         }
         if Instant::now() >= deadline {
             return Err(format!(
