@@ -519,9 +519,18 @@ impl Script {
     /// (no `op`, has `nodes`) is a scene op.
     pub fn parse(text: &str) -> Result<Script, Error> {
         let body: String = text.lines().map(|l| if l.trim_start().starts_with("//") { "" } else { l }).collect::<Vec<_>>().join("\n");
+        let values = serde_json::Deserializer::from_str(&body)
+            .into_iter::<Value>()
+            .enumerate()
+            .map(|(i, v)| v.map_err(|e| Error(format!("op {}: not valid JSON: {e}", i + 1))))
+            .collect::<Result<Vec<_>, _>>()?;
+        Script::from_values(values)
+    }
+
+    /// A script from ops already read; each may have `"at"`.
+    pub fn from_values(values: Vec<Value>) -> Result<Script, Error> {
         let mut ops = Vec::new();
-        for (i, v) in serde_json::Deserializer::from_str(&body).into_iter::<Value>().enumerate() {
-            let mut v = v.map_err(|e| Error(format!("op {}: not valid JSON: {e}", i + 1)))?;
+        for (i, mut v) in values.into_iter().enumerate() {
             if let Some(o) = v.as_object_mut() {
                 if !o.contains_key("op") && o.contains_key("nodes") {
                     o.insert("op".into(), Value::from("scene"));
@@ -556,8 +565,30 @@ impl Script {
         Ok(())
     }
 
+    /// Schedule one more op at clock time `at` (after any already due then).
+    pub fn push(&mut self, at: f64, op: Value) {
+        let i = self.next + self.ops[self.next..].iter().take_while(|(t, _)| *t <= at).count();
+        self.ops.insert(i, (at, op));
+    }
+
     /// Whether every op has been applied.
     pub fn done(&self) -> bool {
         self.next >= self.ops.len()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pushed_ops_run_in_time_order() {
+        let mut s = Script::parse(r#"{"op":"patch","id":"a","at":1} {"op":"patch","id":"b","at":3}"#).unwrap();
+        s.next = 1; // the op at 1 s has run
+        s.push(2.0, json!({"op":"patch","id":"c"}));
+        s.push(3.0, json!({"op":"patch","id":"d"}));
+        s.push(0.5, json!({"op":"patch","id":"e"})); // already due: runs next
+        let ids: Vec<&str> = s.ops[s.next..].iter().map(|(_, o)| o["id"].as_str().unwrap()).collect();
+        assert_eq!(ids, ["e", "c", "b", "d"]);
     }
 }

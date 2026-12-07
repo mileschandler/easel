@@ -509,6 +509,7 @@ impl Compiler<'_> {
             }
             Kind::Text => {
                 let txt = value::text(p.get("text").unwrap_or(&Value::Null), "text").map_err(|m| p.e(m))?;
+                let shown = p.get("chars").map(|c| value::num(c, "chars")).transpose().map_err(|m| p.e(m))?;
                 let style = text_style(&p)?;
                 paints = Some((Some("fg"), None, 1.0));
                 let font = self.font_of(&p)?;
@@ -516,7 +517,7 @@ impl Compiler<'_> {
                     Anim::Const(s) => font.measure(s, &style),
                     _ => Rect::new(0.0, -style.size / 2.0, style.size * 4.0, style.size),
                 };
-                (Shape::Text { text: txt, font, style }, (x.clone(), y.clone()), bb, Point::ZERO)
+                (Shape::Text { text: txt, font, style, shown }, (x.clone(), y.clone()), bb, Point::ZERO)
             }
             Kind::Group => {
                 let inner: Offset = {
@@ -750,7 +751,7 @@ impl Compiler<'_> {
             };
             let color = if seen > 0.35 { token("bg") } else { token("fg") };
             let style = TextStyle::new(size).align(Align::Center).baseline(Baseline::Middle);
-            let mut t = Node::new(format!("{}#label", n.id), Shape::Text { text: txt, font: self.font_of(&p)?, style }).fill(color).at(label_at.x, label_at.y);
+            let mut t = Node::new(format!("{}#label", n.id), Shape::Text { text: txt, font: self.font_of(&p)?, style, shown: None }).fill(color).at(label_at.x, label_at.y);
             t.z = f32::MAX;
             kids.push(t);
         }
@@ -1147,3 +1148,4 @@ fn placeholder(id: &str, r: Rect) -> Node {
         .child(Node::path(format!("{id}#missingbox"), Path::rect(r)).stroke(bad, Stroke::new(2.0)))
         .child(Node::path(format!("{id}#missingx"), cross).stroke(bad, Stroke::new(1.5)))
 }
+

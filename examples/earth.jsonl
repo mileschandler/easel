@@ -1,0 +1,83 @@
+// A spinning pixel Earth, written with the engine (crates/easel-engine).
+//   easel play examples/earth.jsonl          (the plain ops: easel expand examples/earth.jsonl)
+// The sphere maths lives in "let" and is shared by the planet, its clouds and the moon;
+// "defs" make the moon and the satellite twice each (in front of and behind the planet);
+// the HUD is a laid-out row; the story moves the camera with "focus".
+{"canvas":[800,450],"view":[800,450],"safe":"38 0 64","background":"#04050b",
+ "look":{"pixel":170,"dither":0.35,"glow":0.4,"text":"crisp","palette":[
+   "#04050b","#0b0f1f","#141a33","#1e2a4f","#26406e","#2f5d94","#3f7fbf","#5aa6d9","#8fd0ee",
+   "#1f5a3a","#2e7a3f","#4c9a44","#79b552","#a7c766","#c9b27a","#e0cd96","#8a6a45",
+   "#dfe8f2","#ffffff","#b8c2d6","#7d869c","#4d5468","#ffd36b","#ff9b45","#ff4d5e","#9ad8ff"]},
+ "let":{
+  "spin":"t*0.22",
+  "z":"sqrt(max(0.0001, 1 - d*d))",
+  "lon":"mod(atan2(cx, z) + $spin, tau)",
+  "lat":"asin(clamp(-cy, -1, 1))",
+  "sun":"-0.82*cx - 0.28*cy + 0.5*z",
+  "rim":"clamp((1 - d)*70, 0, 1)",
+  "moon_a":"t*0.31",
+  "sat_a":"t*0.95 + 1.3",
+  "typing":{"keys":[[0,0],[2.2,1]]}},
+ "defs":{
+  "moon":{"args":{"layer":3,"show":"sin($moon_a) > 0"},"type":"shader","r":17,"z":"$layer",
+          "x":"=400 + 285*cos($moon_a)","y":"=225 + 48*sin($moon_a) - 22*cos($moon_a)","scale":"=1 + 0.18*sin($moon_a)",
+          "opacity":"=$show ? 1 : 0",
+          "let":{"z":"$z","pits":"noise(cx*5 + 3, cy*5 + 1)*0.7 + noise(cx*11, cy*11)*0.3","lit":"smoothstep(-0.15, 0.35, $sun)"},
+          "hsl":["225","0.08","(0.34 + 0.4*pits)*(0.08 + 0.92*lit)"],"alpha":"$rim"},
+  "sat":{"args":{"layer":3,"show":"sin($sat_a) > 0"},"type":"group","z":"$layer",
+         "x":"=400 + 215*cos($sat_a)","y":"=225 + 62*sin($sat_a) + 30*cos($sat_a)","opacity":"=$show ? 1 : 0","children":[
+           {"type":"rect","x":-11,"y":-2,"w":7,"h":4,"fill":"#5aa6d9","stroke":"none"},
+           {"type":"rect","x":4,"y":-2,"w":7,"h":4,"fill":"#5aa6d9","stroke":"none"},
+           {"type":"rect","x":-3,"y":-3,"w":6,"h":6,"fill":"#dfe8f2","stroke":"none"},
+           {"type":"circle","x":0,"y":-5,"r":1.6,"fill":"#ff4d5e","stroke":"none","opacity":"=step(0.8, fract(t*1.3))"}]},
+  "stat":{"args":{"k":"","v":""},"layout":"column","gap":5,"children":[
+           {"type":"text","text":"$k","size":9,"fill":"#7d869c","font":"pixel"},
+           {"type":"text","text":"$v","size":12,"fill":"#dfe8f2","font":"pixel"}]}
+ },
+ "nodes":[
+  {"id":"stars","type":"circle","copies":240,"x":"=rand(i)*800","y":"=rand(i, 7)*450","r":"=0.5 + rand(i, 3)*1.2",
+   "fill":"#dfe8f2","stroke":"none","opacity":"=0.2 + 0.6*pingpong(t*0.25 + rand(i, 5))","z":-5},
+  {"id":"comet","type":"line","spawn":{"rate":0.18,"life":1.4},"x":"=rand(i)*700 + life*260","y":"=rand(i, 9)*160 + life*90",
+   "x2":"=rand(i)*700 + life*260 - 26","y2":"=rand(i, 9)*160 + life*90 - 9","stroke":"#9ad8ff","width":1.5,
+   "opacity":"=pingpong(life/1.4)","z":-4},
+  {"id":"orbit","type":"ellipse","x":400,"y":225,"rx":289,"ry":52,"rotate":-4,"fill":"none","stroke":"#1e2a4f","width":1,"dash":[3,5],"z":-3},
+  {"use":"moon","id":"moon_back","layer":-2,"show":"sin($moon_a) <= 0"},
+  {"use":"sat","id":"sat_back","layer":-2,"show":"sin($sat_a) <= 0"},
+  {"id":"halo","type":"circle","x":400,"y":225,"r":168,"stroke":"none","z":-1,
+   "fill":{"radial":[0.5,0.5,0.5],"stops":[[0.86,"#5aa6d966"],[0.93,"#3f7fbf33"],[1,"#26406e00"]]}},
+  {"id":"earth","type":"shader","x":400,"y":225,"r":150,
+   "let":{
+    "z":"$z","lon":"$lon","lat":"$lat",
+    "n":"(noise(lon*1.7, lat*1.7 + 3)*(tau - lon) + noise((lon - tau)*1.7, lat*1.7 + 3)*lon)/tau*0.65 + (noise(lon*4.2, lat*4.2 + 9)*(tau - lon) + noise((lon - tau)*4.2, lat*4.2 + 9)*lon)/tau*0.35",
+    "land":"n > 0.53 ? 1 : 0",
+    "coast":"n > 0.49 ? 1 : 0",
+    "ice":"abs(lat) > 1.15 + 0.12*noise(lon*3, 1) ? 1 : 0",
+    "dry":"land && abs(abs(lat) - 0.42) < 0.06 + 0.22*noise(lon*3 + 7, lat*3) && noise(lon*2.5 + 7, lat*2.5) > 0.45 ? 1 : 0",
+    "day":"smoothstep(-0.12, 0.25, $sun)",
+    "city":"land && !ice && noise(lon*26, lat*26) > 0.74 && day < 0.35 ? 1 : 0"},
+   "hsl":["city ? 42 : (ice ? 210 : (dry ? 38 : (land ? 100 + 40*n : (coast ? 196 : 218))))",
+          "city ? 1 : (ice ? 0.3 : (dry ? 0.5 : (land ? 0.45 : 0.68)))",
+          "city ? 0.62 : (ice ? 0.9 : (dry ? 0.6 : (land ? 0.36 : (coast ? 0.45 : 0.3))))*(0.07 + 0.93*day) + 0.22*pow(1 - z, 4)*day"],
+   "alpha":"$rim"},
+  {"id":"clouds","type":"shader","x":400,"y":225,"r":151,
+   "let":{"z":"$z","lon":"mod(atan2(cx, z) + t*0.3, tau)","lat":"$lat",
+    "c":"(noise(lon*4, lat*7 + 21)*(tau - lon) + noise((lon - tau)*4, lat*7 + 21)*lon)/tau*0.7 + noise(lon*11, lat*15)*0.3",
+    "day":"smoothstep(-0.12, 0.25, $sun)"},
+   "hsl":["215","0.2","0.15 + 0.82*day"],"alpha":"$rim*smoothstep(0.6, 0.72, c)*0.8"},
+  {"use":"moon","id":"moon_front"},
+  {"use":"sat","id":"sat_front"},
+  {"id":"title","type":"text","text":"EARTH","at":"@earth.top","dy":-34,"size":20,"font":"pixel","fill":"#dfe8f2"},
+  {"type":"rect","screen":true,"x":0,"y":386,"w":800,"h":64,"fill":"#04050bd0","stroke":"none"},
+  {"type":"rect","screen":true,"x":0,"y":0,"w":800,"h":38,"fill":"#04050bd0","stroke":"none"},
+  {"id":"hud","layout":"row","screen":true,"x":0,"y":392,"w":800,"h":44,"gap":44,"children":[
+   {"use":"stat","k":"DAY","v":"={floor(t*0.22/tau) + 1}"},
+   {"use":"stat","k":"TILT","v":"23.4 DEG"},
+   {"use":"stat","k":"MOON","v":"384,400 KM"},
+   {"use":"stat","k":"SATELLITES","v":"1 (OURS)"}]},
+  {"id":"cap","type":"text","text":"","screen":true,"x":18,"y":20,"size":11,"font":"pixel","fill":"#8fd0ee","chars":"$typing"}]}
+
+{"op":"story","text_to":"cap","gap":1.2,"move":2.4,"beats":[
+ {"text":"a small blue marble, turning","hold":3},
+ {"focus":"earth","text":"continents are noise, ice holds the poles, the night side lights up","hold":5},
+ {"focus":"orbit","text":"one moon, one satellite, both slipping behind it","hold":6},
+ {"focus":[0,0,800,450],"text":"a small blue marble, turning","hold":4}]}

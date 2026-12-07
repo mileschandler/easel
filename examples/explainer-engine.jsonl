@@ -1,0 +1,95 @@
+// examples/explainer.jsonl again, written with the engine (crates/easel-engine).
+// easel knows none of this file's nouns or effects: box, slot, row, msg, job, lock, meter,
+// zzz (defs) and flash, pop, blink, typing (lets) are all defined here. Positions come
+// from layout, wires from links, timing from the story's order, the camera from "focus".
+//   easel play examples/explainer-engine.jsonl      (see the plain ops: easel expand ...)
+{"canvas":[1600,900],"view":[800,450],"safe":"24 0 56",
+ "let":{
+  "dim":"#2a3142", "wire":"#2f4a6e", "held":"#3a2f12", "done":"#16301f",
+  "flash":{"keys":[[0,"accent"],[0.6,"muted"]]},
+  "pop":{"keys":[[0,1.8],[0.3,1,"out-back"]]},
+  "blink":"=0.35 + 0.65*pingpong(life*1.5)",
+  "typing":{"keys":[[0,0],[1.6,1]]}},
+ "defs":{
+  "box":  {"args":{"label":null,"w":200,"h":110},"type":"rect","w":"$w","h":"$h","r":6,"fill":"surface","stroke":"muted","width":2,"label":"$label"},
+  "slot": {"type":"rect","w":34,"h":60,"r":3,"fill":"bg","stroke":"$dim","width":1,"size":12},
+  "row":  {"args":{"label":null},"type":"rect","w":166,"h":50,"r":3,"fill":"#161b26","stroke":"$dim","width":1,"label":"$label","size":14},
+  "msg":  {"args":{"text":"","color":"accent","s":12},"type":"group","children":[
+            {"type":"rect","x":"=-$s/2","y":"=-$s/2","w":"$s","h":"$s","r":2,"fill":"$color","stroke":"none"},
+            {"type":"text","text":"$text","y":-20,"size":12,"align":"center","fill":"$color"}]},
+  "job":  {"args":{"text":""},"use":"msg","color":"warn","s":16,"text":"$text"},
+  "lock": {"type":"group","scale":"$pop","children":[
+            {"type":"arc","y":-4,"r":6,"from":-180,"sweep":180,"stroke":"warn","width":2.5},
+            {"type":"rect","x":-9,"y":-4,"w":18,"h":14,"r":2,"fill":"warn","stroke":"none"}]},
+  "meter":{"args":{"for":1,"w":100},"type":"rect","h":6,"r":3,"fill":"accent","stroke":"none","w":{"keys":[[0,0],["$for","$w"]]}},
+  "zzz":  {"type":"text","text":"z z z","size":12,"fill":"muted","opacity":"=0.3 + 0.7*pingpong(t*0.7)"}
+ },
+ "nodes":[
+  {"type":"circle","copies":1400,"x":"=mod(i, 50)*32 + 16","y":"=floor(i/50)*32 + 16","r":1.2,"fill":"#1c2230","stroke":"none"},
+  {"id":"world","layout":"row","gap":120,"children":[
+   {"layout":"column","gap":105,"children":[{"use":"box","id":"c#","copies":3,"label":"browser $#"}]},
+   {"use":"box","id":"gw","label":"ws gateway","w":240,"h":300},
+   {"use":"box","id":"q","w":220,"h":100,"layout":"row","gap":8,"children":[{"use":"slot","id":"s#","copies":5}]},
+   {"layout":"column","gap":105,"children":[{"use":"box","id":"w#","copies":3,"w":230,"label":"worker $# · idle","opacity":0.55}]},
+   {"use":"box","id":"db","w":190,"h":540,"layout":"column","gap":8,"pad":"40 12 12","justify":"start","children":[{"use":"row","id":"r10#","copies":8,"label":"#10$#"}]}]},
+  {"type":"text","text":"job queue","at":"@q.top","dy":-18,"fill":"muted","size":15},
+  {"type":"text","text":"postgres · orders","at":"@db.top","dy":22,"fill":"muted","size":14},
+  {"use":"zzz","id":"z#","copies":3,"at":"@w$#.top-right","dx":-30,"dy":16},
+  {"type":"rect","screen":true,"x":0,"y":0,"w":800,"h":24,"fill":"#0f131b","stroke":"none"},
+  {"type":"text","screen":true,"x":12,"y":12,"text":"orders service · websockets, a job queue and row locks","size":12,"fill":"muted"},
+  {"type":"rect","screen":true,"x":0,"y":394,"w":800,"h":56,"fill":"#0f131b","stroke":"none"},
+  {"id":"cap","type":"text","text":"","screen":true,"x":20,"y":422,"size":14,"chars":"$typing"}],
+ "links":[{"from":["c1","c2","c3"],"to":"gw","stroke":"$wire","width":3},
+          {"from":"gw","to":"q","stroke":"$dim"},{"from":"q","to":["w1","w2","w3"],"stroke":"$dim"},{"from":["w1","w2","w3"],"to":"db","stroke":"$dim"}]}
+
+{"op":"story","text_to":"cap","beats":[
+ {"focus":"world","text":"your orders service: browsers, a websocket gateway, a queue, workers, postgres"},
+
+ {"focus":["c1","c2","gw"],"text":"1 · each browser keeps one websocket open to the gateway; messages stream both ways","steps":[
+  {"travel":{"use":"msg","text":"{\"type\":\"order\",\"id\":101}"},"along":"c1>gw","for":2.4},
+  {"travel":{"use":"msg","text":"{\"type\":\"refund\",\"id\":101}"},"along":"c2>gw","for":2.0,"with":"prev","start":"+1.0"},
+  {"set":"gw","stroke":"$flash"},
+  {"travel":{"use":"msg","text":"{\"ack\":101}","color":"good"},"along":"gw>c1","for":2.4}]},
+
+ {"focus":["gw","q"],"text":"2 · the gateway checks each message and pushes a job onto the queue","steps":[
+  {"each":[["s1","101"],["s2","101"],["s3","107"]],"stagger":0.7,"do":[
+   {"travel":{"use":"job"},"along":"gw>q","to":"@$1","for":0.9},
+   {"set":"$1","fill":"warn","label":"$2"}]}]},
+
+ {"focus":["q","w1","w2","w3"],"text":"3 · workers sleep until there is work, then wake up and take a job","steps":[
+  {"each":[["s1","2","order #101"],["s2","1","refund #101"],["s3","3","order #107"]],"stagger":1.1,"do":[
+   {"set":"$1","fill":"bg","label":null},
+   {"travel":{"use":"job","text":"$3"},"along":"q>w$2","for":1.1,"with":"prev"},
+   {"remove":"z$2"},
+   {"set":"w$2","opacity":1,"stroke":"$flash","label":"worker $2 · $3"}]}]},
+
+ {"focus":["w1","w2","db"],"text":"4 · before changing an order, a worker locks its row in postgres","steps":[
+  {"travel":{"use":"msg","text":"SELECT … FOR UPDATE"},"along":"w2>db","to":"@r101","for":1.6},
+  {"add":{"use":"lock","id":"lk"},"at":"@r101.right","dx":-18},
+  {"set":"r101","fill":"$held","stroke":"warn","label":"#101 · w2","with":"prev"},
+  {"set":"w2","label":"worker 2 · has lock","with":"prev"},
+  {"travel":{"use":"msg","text":"SELECT … FOR UPDATE"},"along":"w1>db","to":"@r101.left","for":1.3,"start":"+0.8"},
+  {"set":"w1","stroke":"bad","label":"worker 1 · waiting…","opacity":"$blink"},
+  {"text":"  ↳ worker 1 wants row #101 too, so postgres makes it wait its turn","with":"prev"},
+  {"add":{"use":"meter","id":"m2","for":3.2,"w":"90%"},"at":"@w2.bottom","dy":-14,"with":"prev"},
+  {"travel":{"use":"msg","text":"COMMIT","color":"good"},"along":"w2>db","to":"@r101","for":1.2,"start":"+3.2"},
+  {"remove":["lk","m2"]},
+  {"set":"r101","fill":"$done","stroke":"good","label":"#101 · paid","with":"prev"},
+  {"set":"w2","stroke":"good","label":"worker 2 · done","with":"prev"},
+  {"add":{"use":"lock","id":"lk"},"at":"@r101.right","dx":-18,"start":"+0.5"},
+  {"set":"r101","fill":"$held","stroke":"warn","label":"#101 · w1","with":"prev"},
+  {"set":"w1","stroke":"accent","label":"worker 1 · has lock","opacity":1,"with":"prev"},
+  {"text":"  ↳ COMMIT releases the lock; worker 1 goes next and sees the paid order","with":"prev"},
+  {"travel":{"use":"msg","text":"COMMIT","color":"good"},"along":"w1>db","to":"@r101","for":1.0,"start":"+2.3"},
+  {"remove":"lk"},
+  {"set":"r101","fill":"$done","stroke":"good","label":"#101 · refunded","with":"prev"},
+  {"set":"w1","stroke":"good","label":"worker 1 · done","with":"prev"}],"hold":1.5},
+
+ {"focus":"world","text":"5 · all together: sockets stream in, the queue absorbs bursts, locks keep workers apart","steps":[
+  {"set":["w1","w2","w3"],"stroke":"accent","label":"worker $# · busy"},
+  {"travel":{"use":"msg"},"along":["c1>gw","c2>gw","c3>gw"],"for":1.3,"rate":2},
+  {"travel":{"use":"job"},"along":"gw>q","for":0.6,"rate":5,"with":"prev"},
+  {"travel":{"use":"job"},"along":["q>w1","q>w2","q>w3"],"for":0.8,"rate":1.5,"with":"prev"},
+  {"travel":{"use":"msg","color":"good"},"along":["w1>db","w2>db","w3>db"],"for":0.6,"rate":1.2,"with":"prev"},
+  {"set":["r102","r104","r107"],"fill":{"keys":[[0,"#161b26"],[0.5,"$held"],[1.2,"$held"],[1.7,"#161b26"]],"repeat":"forever"},"stagger":0.4}]}
+]}

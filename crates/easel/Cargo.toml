@@ -7,6 +7,7 @@ license.workspace = true
 
 [dependencies]
 easel-scene = { path = "../easel-scene" }
+easel-engine = { path = "../easel-engine" }
 easel-term = { path = "../easel-term" }
 easel-host = { path = "../easel-host" }
 png = "0.18"

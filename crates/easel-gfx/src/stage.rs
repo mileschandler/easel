@@ -36,6 +36,8 @@ pub enum Shape {
         font: Font,
         /// Layout around the node's origin.
         style: TextStyle,
+        /// How much of the text is shown, 0 to 1 by characters (typing); `None`: all.
+        shown: Option<Anim<f32>>,
     },
     /// A raster image stretched into `rect` (local units).
     Image {
@@ -209,7 +211,7 @@ impl Node {
 
     /// A text node using the default font.
     pub fn text(id: impl Into<String>, text: impl Into<Anim<String>>, style: TextStyle) -> Node {
-        Node::new(id, Shape::Text { text: text.into(), font: Font::default(), style })
+        Node::new(id, Shape::Text { text: text.into(), font: Font::default(), style, shown: None })
     }
 
     /// An image node.
@@ -440,7 +442,13 @@ impl Node {
         let path = match &self.shape {
             Shape::Group => return,
             Shape::Path(p) => p.sample(cx),
-            Shape::Text { text, font, style } => font.text_path(&text.sample(cx), style),
+            Shape::Text { text, font, style, shown } => {
+                let s = text.sample(cx);
+                match shown {
+                    None => font.text_path(&s, style),
+                    Some(f) => font.text_path(&first_chars(&s, f.sample(cx)), style),
+                }
+            }
             Shape::Image { image, rect } => return cv.image(image, *rect, tf, o),
             Shape::Shader { area, f } => return cv.shade(area, tf, o, |p| f(cx, p)),
             Shape::Draw(f) => return f(cv, cx, tf),
@@ -555,7 +563,12 @@ impl Node {
         }
         match &self.shape {
             Shape::Path(p) => add(p.settles()),
-            Shape::Text { text, .. } => add(text.settles()),
+            Shape::Text { text, shown, .. } => {
+                add(text.settles());
+                if let Some(f) = shown {
+                    add(f.settles());
+                }
+            }
             Shape::Shader { .. } | Shape::Draw(_) => add(None),
             Shape::Group | Shape::Image { .. } => {}
         }
@@ -781,4 +794,10 @@ mod tests {
         assert_eq!(f.pixel(20, 10), Color::WHITE);
         assert_eq!(f.pixel(2, 10), Color::BLACK);
     }
+}
+
+/// The first `frac` (0 to 1) of a text's characters.
+fn first_chars(s: &str, frac: f32) -> String {
+    let n = s.chars().count() as f32;
+    s.chars().take((frac.clamp(0.0, 1.0) * n).round() as usize).collect()
 }

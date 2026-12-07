@@ -150,10 +150,18 @@ dependencies = [
 name = "easel"
 version = "0.0.1"
 dependencies = [
+ "easel-engine",
  "easel-host",
  "easel-scene",
  "easel-term",
  "png",
+ "serde_json",
+]
+
+[[package]]
+name = "easel-engine"
+version = "0.0.1"
+dependencies = [
  "serde_json",
 ]
 

@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/easel-gfx",
     "crates/easel-scene",
+    "crates/easel-engine",
     "crates/easel-term",
     "crates/easel-host",
     "crates/easel",

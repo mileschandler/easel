@@ -110,7 +110,7 @@ impl Kind {
             Kind::Arc => (&["x", "y", "r", "sweep"], with(&["from"], &with(STROKE_ONLY, LABEL))),
             Kind::Polygon => (&["points"], with(&["closed"], &with(PAINT, LABEL))),
             Kind::Path => (&["d"], with(PAINT, LABEL)),
-            Kind::Text => (&["x", "y", "text"], with(&["size", "align", "font"], PAINT)),
+            Kind::Text => (&["x", "y", "text"], with(&["size", "align", "font", "chars"], PAINT)),
             Kind::Group => (&["children"], vec!["clip"]),
             Kind::Image => (&["x", "y", "src"], with(&["w", "h"], LABEL)),
             Kind::Svg => (&["x", "y", "svg"], with(&["w", "h"], LABEL)),

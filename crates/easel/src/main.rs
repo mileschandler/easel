@@ -1,7 +1,8 @@
 //! easel binary: the command line.
 //!
 //! `render` turns a scene or op script into a PNG at any moment, or into an animated PNG;
-//! `play` shows it live in the terminal and takes ops from `send` (see `live`); `setup`
+//! `play` shows it live in the terminal and takes ops from `send` (see `live`); `expand`
+//! prints the plain ops the engine's shorthand becomes (see `easel-engine`); `setup`
 //! prepares the terminal application (see `easel-host`).
 
 use std::fs::File;
@@ -11,6 +12,7 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use easel_scene::gfx::Canvas;
+use easel_engine::Engine;
 use easel_scene::{Animator, Assets, Reply, Script};
 use easel_host::Host;
 use easel_term::{Backend, Key, Terminal};
@@ -33,6 +35,9 @@ const USAGE: &str = "usage:
       --name NAME       session name for `send` (default \"default\")
       --fps F           frames per second (default 15 for images, 30 for half-blocks)
       --backend B       auto, sixel, kitty or halfblock (default auto)
+  easel expand <file | ->
+      Print the plain ops a file becomes, one per line with its \"at\" time: the
+      engine's let, defs, layout, \"@id.side\" pins, links, story and focus expanded.
   easel send [ops...] [--to NAME]
       Send ops to a running viewer and print one JSON reply per op. Each argument is
       one or more ops; with no arguments (or \"-\") ops are read from stdin.
@@ -93,6 +98,13 @@ fn main() -> ExitCode {
                 println!("{msg}");
                 ExitCode::SUCCESS
             }
+            Err(e) => {
+                eprintln!("easel: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        Some("expand") => match expand(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("easel: {e}");
                 ExitCode::FAILURE
@@ -170,7 +182,7 @@ fn render(args: &[String]) -> Result<(), String> {
         (s, p.parent().map(Path::to_path_buf).unwrap_or_default())
     };
     let input = &o.input;
-    let mut script = Script::parse(&text).map_err(|e| format!("{input}: {e}"))?;
+    let (mut script, _) = load(&text).map_err(|e| format!("{input}: {e}"))?;
     let mut anim = Animator::new(FsAssets { base });
     script.run_to(&mut anim, o.at).map_err(|e| format!("{input}: {e}"))?;
 
@@ -223,24 +235,27 @@ fn play(args: &[String]) -> Result<(), String> {
 {USAGE}")),
         }
     }
-    let (script0, base, label) = match &input {
+    let (source, base, label) = match &input {
         Some(input) => {
             let path = Path::new(input);
             let text = std::fs::read_to_string(path).map_err(|e| format!("{input}: {e}"))?;
-            let script = Script::parse(&text).map_err(|e| format!("{input}: {e}"))?;
+            load(&text).map_err(|e| format!("{input}: {e}"))?;
             let label = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(input.clone());
-            (script, path.parent().map(Path::to_path_buf).unwrap_or_default(), label)
+            (text, path.parent().map(Path::to_path_buf).unwrap_or_default(), label)
         }
-        None => (Script::parse("").expect("empty script"), std::env::current_dir().unwrap_or_default(), "live".to_string()),
+        None => (String::new(), std::env::current_dir().unwrap_or_default(), "live".to_string()),
     };
-    let fresh = || (Animator::new(FsAssets { base: base.clone() }), script0.clone());
+    let fresh = || {
+        let (script, engine) = load(&source).expect("loaded once already");
+        (Animator::new(FsAssets { base: base.clone() }), script, engine)
+    };
     let server = live::Server::start(&name)?;
     let mut snapshots = 0u32;
 
     let mut term = Terminal::open(force).map_err(|e| format!("terminal: {e}"))?;
     let fps = fps.unwrap_or(if term.backend() == Backend::HalfBlock { 30.0 } else { 15.0 });
     let tick = Duration::from_secs_f64(1.0 / fps);
-    let (mut anim, mut script) = fresh();
+    let (mut anim, mut script, mut engine) = fresh();
     let (mut t, mut paused, mut dirty) = (0.0f64, false, true);
     let mut error: Option<String> = None;
     let mut last = Instant::now();
@@ -252,7 +267,7 @@ fn play(args: &[String]) -> Result<(), String> {
                 Key::Quit => return Ok(()),
                 Key::Pause => paused = !paused,
                 Key::Restart => {
-                    (anim, script) = fresh();
+                    (anim, script, engine) = fresh();
                     (t, error) = (0.0, None);
                 }
                 Key::Other(_) => continue,
@@ -261,7 +276,7 @@ fn play(args: &[String]) -> Result<(), String> {
         }
         dirty |= term.poll_resize();
         while let Ok(req) = server.requests.try_recv() {
-            let reply = match anim.apply(&req.op) {
+            let reply = match live_op(&mut engine, &mut anim, &mut script, &req.op) {
                 Reply::Snapshot(p) => {
                     snapshots += 1;
                     let path = p.map(PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join(format!("easel-{}-{snapshots}.png", server.name)));
@@ -313,6 +328,57 @@ fn play(args: &[String]) -> Result<(), String> {
             std::thread::sleep(rest);
         }
     }
+}
+
+/// Read a script through the engine: its shorthand becomes plain timed ops.
+fn load(text: &str) -> Result<(Script, Engine), String> {
+    let mut engine = Engine::new();
+    let ops = engine.expand_script(text)?;
+    Ok((Script::from_values(ops).map_err(|e| e.to_string())?, engine))
+}
+
+/// A live op from `send`: expanded by the engine, applied now, and anything it timed for
+/// later (a story's steps) scheduled on the script.
+fn live_op(engine: &mut Engine, anim: &mut Animator, script: &mut Script, line: &str) -> Reply {
+    let v = match serde_json::from_str::<serde_json::Value>(line) {
+        Ok(v) => v,
+        Err(_) => return anim.apply(line),
+    };
+    let now = anim.clock();
+    let ops = match engine.expand(v, Some(now)) {
+        Ok(ops) => ops,
+        Err(e) => return Reply::Err(e),
+    };
+    let mut reply = Reply::Ok;
+    for (at, op) in ops {
+        if at <= now + 1e-9 {
+            let r = anim.apply_value(op);
+            if !r.is_ok() {
+                return r;
+            }
+            reply = r;
+        } else {
+            script.push(at, op);
+        }
+    }
+    reply
+}
+
+fn expand(args: &[String]) -> Result<(), String> {
+    let [input] = args else { return Err(format!("expand takes one file (or - for stdin)
+{USAGE}")) };
+    let text = if input == "-" {
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut std::io::stdin(), &mut s).map_err(|e| e.to_string())?;
+        s
+    } else {
+        std::fs::read_to_string(input).map_err(|e| format!("{input}: {e}"))?
+    };
+    let ops = Engine::new().expand_script(&text).map_err(|e| format!("{input}: {e}"))?;
+    for op in ops {
+        println!("{op}");
+    }
+    Ok(())
 }
 
 fn send(args: &[String]) -> Result<bool, String> {

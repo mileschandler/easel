@@ -20,6 +20,7 @@ Each layer only knows the one below it.
 |---|---|---|
 | `crates/easel-gfx` | 2D drawing and animation runtime: a `Stage` of nodes rendered at any moment `t` to RGBA, plus looks (pixel grain, palettes). | pixels only |
 | `crates/easel-scene` | The scene language: JSON scenes and ops compiled to a `Stage`. | easel-gfx |
+| `crates/easel-engine` | Shorthand that expands to plain scene ops: `let`, `defs`, `layout`, `"@id.side"` pins, `links`, a `story` of steps, camera `focus`. Knows no domain nouns or named effects; `easel expand` shows its output. | serde_json only |
 | `crates/easel-term` | Show frames in a terminal over the TTY: probe what it can draw, encode Kitty / Sixel / half-blocks, keys. Protocols, never terminal brands. | easel-gfx |
 | `crates/easel-host` | Integration with specific terminal applications: setup (Windows Terminal profile) and, later, opening panes. | nothing |
 | `crates/easel` | The `easel` command: `render`, `play`, `send`, `setup`. | all of the above |

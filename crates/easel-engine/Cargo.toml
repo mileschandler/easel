@@ -1,0 +1,9 @@
+[package]
+name = "easel-engine"
+description = "Expands easel's shorthand (let, defs, layout, anchors, links, travel, story, camera) into plain scene ops. Knows no domain nouns. No I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
