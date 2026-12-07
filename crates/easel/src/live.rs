@@ -21,6 +21,7 @@ pub struct Request {
 
 /// Where session files live.
 pub fn sessions_dir() -> PathBuf {
+    if let Some(dir) = std::env::var_os("EASEL_SESSIONS_DIR") { return PathBuf::from(dir); }
     let base = std::env::var_os("LOCALAPPDATA")
         .or_else(|| std::env::var_os("XDG_RUNTIME_DIR"))
         .map(PathBuf::from)
@@ -58,6 +59,7 @@ pub struct Server {
     pub name: String,
     pub requests: Receiver<Request>,
     file: PathBuf,
+    _owner: std::fs::File,
 }
 
 impl Server {
@@ -65,14 +67,18 @@ impl Server {
     pub fn start(name: &str) -> Result<Server, String> {
         check_name(name)?;
         let file = session_file(name);
-        if connect(name).is_ok() {
+        std::fs::create_dir_all(sessions_dir()).map_err(|e| format!("{}: {e}", sessions_dir().display()))?;
+        // Keep the name until Drop has removed the endpoint, even across simultaneous launches.
+        let owner = std::fs::File::options().create(true).truncate(false).write(true)
+            .open(sessions_dir().join(format!("{name}.viewer.lock"))).map_err(|e| e.to_string())?;
+        if owner.try_lock().is_err() || connect(name).is_ok() {
             return Err(format!("a viewer named \"{name}\" is already running; pick another with --name"));
         }
         let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| format!("listen: {e}"))?;
         let port = listener.local_addr().map_err(|e| e.to_string())?.port();
         let tok = token();
-        std::fs::create_dir_all(sessions_dir()).map_err(|e| format!("{}: {e}", sessions_dir().display()))?;
-        let info = json!({"port": port, "token": tok, "pid": std::process::id()});
+        let info = json!({"port": port, "token": tok, "pid": std::process::id(),
+                          "anchor": std::env::var("EASEL_OPEN_ANCHOR").ok()});
         std::fs::write(&file, info.to_string()).map_err(|e| format!("{}: {e}", file.display()))?;
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
@@ -83,13 +89,14 @@ impl Server {
                 });
             }
         });
-        Ok(Server { name: name.to_string(), requests: rx, file })
+        Ok(Server { name: name.to_string(), requests: rx, file, _owner: owner })
     }
 }
 
 impl Drop for Server {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.file);
+        let _ = std::fs::remove_file(self.file.with_extension("pane.json"));
     }
 }
 

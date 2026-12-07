@@ -22,13 +22,28 @@ pub fn base64(data: &[u8]) -> String {
 /// One Kitty graphics frame: raw RGBA, fixed image id 1 and placement id 1, cursor not moved.
 /// Re-sending the same i/p pair replaces the image in place.
 pub fn kitty(rgba: &[u8], w: u32, h: u32) -> String {
-    let b64 = base64(rgba);
+    kitty_frame(rgba, w, h, None)
+}
+
+/// Transmit one image, optionally fitting it to a known area in terminal cells.
+pub(crate) fn kitty_frame(rgba: &[u8], w: u32, h: u32, cells: Option<(u16, u16)>) -> String {
+    use flate2::{write::ZlibEncoder, Compression};
+    use std::io::Write;
+
+    let mut encoder = ZlibEncoder::new(Vec::new(), Compression::fast());
+    let compressed = encoder.write_all(rgba).and_then(|_| encoder.finish()).ok();
+    let (data, compression) = match compressed.as_deref() {
+        Some(bytes) if bytes.len() < rgba.len() => (bytes, "o=z,"),
+        _ => (rgba, ""),
+    };
+    let placement = cells.map(|(c, r)| format!("c={c},r={r},")).unwrap_or_default();
+    let b64 = base64(data);
     let chunks: Vec<&[u8]> = b64.as_bytes().chunks(4096).collect();
     let mut out = String::with_capacity(b64.len() + chunks.len() * 16 + 64);
     for (i, c) in chunks.iter().enumerate() {
         let more = (i + 1 < chunks.len()) as u8;
         if i == 0 {
-            let _ = write!(out, "{ESC}_Ga=T,f=32,s={w},v={h},i=1,p=1,q=2,C=1,m={more};");
+            let _ = write!(out, "{ESC}_Ga=T,f=32,s={w},v={h},i=1,p=1,{compression}{placement}q=2,C=1,m={more};");
         } else {
             let _ = write!(out, "{ESC}_Gm={more};");
         }
@@ -201,6 +216,15 @@ impl HalfBlock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn kitty_fits_the_pane_and_compresses_flat_frames() {
+        let pixels = vec![0; 800 * 450 * 4];
+        let frame = kitty_frame(&pixels, 800, 450, Some((80, 23)));
+        assert!(frame.contains("s=800,v=450,"));
+        assert!(frame.contains("o=z,c=80,r=23,"));
+        assert!(frame.len() < pixels.len() / 10);
+    }
 
     #[test]
     fn sixel_is_framed_and_exact_for_flat_colours() {

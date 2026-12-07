@@ -201,7 +201,8 @@ impl Terminal {
         let body = match self.backend {
             Backend::Kitty => {
                 self.kitty_used = true;
-                format!("{ESC}[H{}", encode::kitty(rgba, w, h))
+                let area = (self.size.0.max(1), self.size.1.saturating_sub(1).max(1));
+                format!("{ESC}[H{}", encode::kitty_frame(rgba, w, h, Some(area)))
             }
             Backend::Sixel => format!("{ESC}[H{}", encode::sixel(rgba, w, h)),
             Backend::HalfBlock => {

@@ -7,9 +7,8 @@ keyframes, formulas, shaders) and streams changes to it; easel draws it as fine-
 pixel art at 15–30 fps without the agent in the frame loop. Any terminal works: Kitty
 graphics, Sixel, or true-colour half-blocks.
 
-Status: rendering, the scene language, the live viewer (`easel play` / `easel send`) and
-Windows Terminal setup work. Next: opening a pane for the agent (`easel open`), the
-agent skill, and Ghostty. Decisions are logged in [docs/DECISIONS.md](docs/DECISIONS.md);
+Status: rendering, the scene language, live updates, Windows Terminal setup, and sibling
+viewers in Rex and Ghostty on macOS work. Decisions are logged in [docs/DECISIONS.md](docs/DECISIONS.md);
 the original design is [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Layout
@@ -22,14 +21,32 @@ Each layer only knows the one below it.
 | `crates/easel-scene` | The scene language: JSON scenes and ops compiled to a `Stage`. | easel-gfx |
 | `crates/easel-engine` | Shorthand that expands to plain scene ops: `let`, `defs`, `layout`, `"@id.side"` pins, `links`, a `story` of steps, camera `focus`. Knows no domain nouns or named effects; `easel expand` shows its output. | serde_json only |
 | `crates/easel-term` | Show frames in a terminal over the TTY: probe what it can draw, encode Kitty / Sixel / half-blocks, keys. Protocols, never terminal brands. | easel-gfx |
-| `crates/easel-host` | Integration with specific terminal applications: setup (Windows Terminal profile) and, later, opening panes. | nothing |
-| `crates/easel` | The `easel` command: `render`, `play`, `send`, `setup`. | all of the above |
+| `crates/easel-host` | Integration with specific terminal applications: Windows Terminal profile setup and opening sibling panes in Rex and Ghostty. | nothing |
+| `crates/easel` | The `easel` command, including `render`, `play`, `open`, `send` and `setup`. | all of the above |
 
-**Adding a terminal (e.g. Ghostty).** Ghostty speaks Kitty graphics, which `easel-term`
-already detects and draws. Work that is Ghostty-specific goes in `easel-host` (a `Host`
-variant and module: how to open a split; no profile is needed). Protocol work that
-benefits every Kitty terminal (shared-memory transmission, HiDPI sizing) goes in
-`easel-term` (`encode.rs`, `probe.rs`).
+## Open beside your agent
+
+Install the release CLI from this checkout with `cargo install --locked --path crates/easel`.
+In an interactive Ghostty or Rex terminal, try:
+
+```sh
+viewer=$(easel open examples/packets.json)
+easel send --to "$viewer" '{"op":"patch","id":"q","label":"queue (7)","fill":"#ee3344"}'
+```
+
+`open` returns the viewer name once the live channel answers. Run it from the same anchor
+again to reuse its viewer and preserve the scene. A file seeds a newly opened viewer.
+Use `--name NAME` to choose a different viewer. Press **q** in the viewer to quit.
+
+* **Rex:** The split opens to the right and leaves focus on the agent. For background
+  agents pass `--host rex --session SESSION_ID --block BLOCK_ID` using the task’s
+  recorded source pane. Run Easel on the Rex host that owns the pane; `send` uses
+  loopback and the local user's session directory.
+* **Ghostty 1.3+ on macOS:** The interactive command uses the focused terminal.
+  For automation, pass `--host ghostty --surface SURFACE_ID`. To explicitly target
+  the current focus, use `--surface focused`. A foreground script can obtain the ID with
+  `osascript -e 'tell application "Ghostty" to get id of focused terminal of selected tab of front window'`.
+  macOS may ask for Automation access. Both hosts use normal terminal graphics.
 
 ## Build
 

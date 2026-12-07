@@ -186,6 +186,9 @@ dependencies = [
 [[package]]
 name = "easel-host"
 version = "0.0.1"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "easel-scene"
@@ -200,6 +203,7 @@ name = "easel-term"
 version = "0.0.1"
 dependencies = [
  "crossterm",
+ "flate2",
  "windows-sys 0.101.0",
 ]
 

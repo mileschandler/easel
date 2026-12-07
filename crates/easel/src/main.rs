@@ -20,6 +20,7 @@ use easel_term::{Backend, Key, Terminal};
 mod bench;
 mod check;
 mod live;
+mod open;
 
 const USAGE: &str = "usage:
   easel render <file | -> [options]
@@ -30,6 +31,10 @@ const USAGE: &str = "usage:
       --frames N        write an animated PNG of N frames, starting at --at
       --fps F           frames per second for --frames (default 30)
       --summary         print the plain-text state at that moment instead of rendering
+  easel open [file] [--name NAME] [--host rex|ghostty]
+      Open or reuse a sibling viewer and print its name for send --to.
+      Rex: --session SESSION_ID --block BLOCK_ID (defaults to shell context).
+      Ghostty/macOS: --surface SURFACE_ID or --surface focused.
   easel play [file] [options]
       Show a scene or script live in this terminal (Sixel, Kitty graphics, or
       coloured half-blocks), and take ops from `easel send` while it runs.
@@ -94,6 +99,10 @@ fn main() -> ExitCode {
                 eprintln!("easel: {e}");
                 ExitCode::FAILURE
             }
+        },
+        Some("open") => match open::open(&args[1..]) {
+            Ok(name) => { println!("{name}"); ExitCode::SUCCESS }
+            Err(e) => { eprintln!("easel: {e}"); ExitCode::FAILURE }
         },
         Some("play") => match play(&args[1..]) {
             Ok(()) => ExitCode::SUCCESS,

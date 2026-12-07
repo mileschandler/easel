@@ -1,8 +1,9 @@
 [package]
 name = "easel-host"
-description = "Integration with specific terminal applications (setup, and later opening panes): Windows Terminal today."
+description = "Integration with specific terminal applications (Windows Terminal setup and Rex/Ghostty pane opening)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
+serde_json = "1"

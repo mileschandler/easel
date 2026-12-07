@@ -3,12 +3,10 @@
 //! Everything that depends on *which terminal application* easel runs in, as opposed to
 //! which graphics protocol it speaks (that is `easel-term`, which only talks to the TTY).
 //!
-//! A [`Host`] is a terminal application. Each one is a module here that knows how to set
-//! itself up for easel (profiles, config) and, later, how to open a pane next to the agent.
-//! Adding a terminal (Ghostty: AppleScript splits on macOS, no setup needed because Kitty
-//! graphics draws 1:1) means adding a variant and a module; nothing else in easel changes.
+//! [`Host`] selects application setup. [`pane::Pane`] opens a sibling viewer.
 #![warn(missing_docs)]
 
+pub mod pane;
 pub mod windows_terminal;
 
 /// A terminal application easel knows how to integrate with.
