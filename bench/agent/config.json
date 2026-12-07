@@ -1,0 +1,16 @@
+{
+  "model": "claude-sonnet-5-5",
+  "judge_model": "claude-opus-5-5",
+  "runs": 3,
+  "judge_samples": 3,
+  "jobs": 4,
+  "time_limit_s": 900,
+  "budget_usd": 3.0,
+  "agent": ["claude", "-p", "--model", "{model}", "--output-format", "stream-json", "--verbose",
+            "--permission-mode", "dontAsk", "--allowedTools", "Read", "Write", "Edit", "Glob", "Grep", "Bash(easel *)",
+            "--add-dir", "{repo}/docs", "--add-dir", "{repo}/examples",
+            "--max-budget-usd", "{budget}", "--no-session-persistence"],
+  "judge": ["claude", "-p", "--model", "{model}", "--output-format", "json",
+            "--permission-mode", "dontAsk", "--allowedTools", "Read",
+            "--add-dir", "{dir}", "--no-session-persistence"]
+}

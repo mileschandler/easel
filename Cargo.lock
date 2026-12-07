@@ -159,6 +159,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "easel-bench"
+version = "0.0.1"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "easel-engine"
 version = "0.0.1"
 dependencies = [

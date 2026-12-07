@@ -571,6 +571,11 @@ impl Script {
         self.ops.insert(i, (at, op));
     }
 
+    /// When the last op is due, in seconds (0 for a script of one scene).
+    pub fn end(&self) -> f64 {
+        self.ops.last().map(|(t, _)| *t).unwrap_or(0.0)
+    }
+
     /// Whether every op has been applied.
     pub fn done(&self) -> bool {
         self.next >= self.ops.len()

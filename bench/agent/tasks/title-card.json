@@ -1,0 +1,11 @@
+{
+ "id": "title-card",
+ "category": "text",
+ "prompt": "A title card that types out 'easel: graphics for agents', then reveals three short bullet points about what it does, one after another.",
+ "seconds": 10,
+ "expect": [
+  "the title typed out",
+  "three bullet points appearing one by one",
+  "all text legible and inside the frame"
+ ]
+}

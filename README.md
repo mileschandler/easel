@@ -49,3 +49,14 @@ cargo run -p easel-gfx --example showcase -- .                        # the Rust
 Golden images live in `crates/easel-scene/tests/golden/`. After an intended rendering
 change, regenerate them with `EASEL_BLESS=1 cargo test -p easel-scene --test golden`
 and look at the diffs before committing.
+
+## Writing scenes and benchmarking
+
+The scene language, for people and agents: [`docs/LANGUAGE.md`](docs/LANGUAGE.md).
+Benchmarks (render speed, and how well an agent makes scenes): [`bench/README.md`](bench/README.md).
+
+```sh
+cargo run --release -p easel -- check examples/earth.jsonl --sheet sheet.png   # plain checks + 8 stills
+cargo run --release -p easel -- bench                                          # render time and bytes per frame
+cargo bench-agent run --tasks planet --runs 1                                 # one agent task, checked and judged
+```

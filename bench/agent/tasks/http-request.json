@@ -1,0 +1,13 @@
+{
+ "id": "http-request",
+ "category": "explainer",
+ "prompt": "Trace one HTTP request through a system: browser, load balancer, two app servers, a cache and a database. Show a cache miss that goes to the database, then a second request that hits the cache. Show how long each step takes.",
+ "seconds": 30,
+ "expect": [
+  "all six parts, labelled",
+  "a request travelling browser to load balancer to an app server",
+  "first request: cache miss then database",
+  "second request: cache hit, no database",
+  "timings shown"
+ ]
+}

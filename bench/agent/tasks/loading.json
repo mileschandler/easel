@@ -1,0 +1,12 @@
+{
+ "id": "loading",
+ "category": "ui",
+ "prompt": "A loading screen: a progress bar that fills from 0 to 100% with a percentage counter, a small spinner, and a status line that changes as it goes (connecting, downloading, installing, done).",
+ "seconds": 10,
+ "expect": [
+  "a progress bar filling to 100%",
+  "a percentage counter that matches the bar",
+  "a spinner",
+  "status text changing through connecting, downloading, installing, done"
+ ]
+}

@@ -1,0 +1,3 @@
+[alias]
+# The agent benchmark (crates/easel-bench): `cargo bench-agent help`
+bench-agent = "run --release --quiet -p easel-bench --"

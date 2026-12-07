@@ -1,0 +1,10 @@
+[package]
+name = "easel-bench"
+description = "The agent benchmark for easel: runs an agent on fixed tasks, checks and judges the scenes, compares runs. A dev tool, not part of easel."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+serde_json = "1.0.154"

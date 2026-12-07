@@ -1,0 +1,12 @@
+{
+ "id": "planet",
+ "category": "hero-art",
+ "prompt": "A spinning pixel-art planet with a moon orbiting it, in space.",
+ "seconds": 0,
+ "expect": [
+  "a planet that visibly rotates (surface features move)",
+  "a moon that orbits, passing behind the planet for part of the orbit",
+  "a starry background",
+  "lit and shadowed sides"
+ ]
+}

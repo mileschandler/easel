@@ -1,0 +1,12 @@
+{
+ "id": "rain-city",
+ "category": "hero-art",
+ "prompt": "A rainy city skyline at night: rain falling, lit windows flickering, and an occasional flash of lightning.",
+ "seconds": 0,
+ "expect": [
+  "a skyline of buildings",
+  "falling rain",
+  "windows that light and flicker",
+  "lightning that flashes now and then"
+ ]
+}

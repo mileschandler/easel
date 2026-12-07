@@ -1,0 +1,13 @@
+{
+ "id": "git-merge",
+ "category": "explainer",
+ "prompt": "Show how git branches work: commits on main, a feature branch splitting off with two commits, main getting one more commit, then the feature branch merging back into main.",
+ "seconds": 20,
+ "expect": [
+  "commits as nodes on a main line",
+  "a feature branch splitting off",
+  "two commits on the branch and one more on main",
+  "a merge commit joining them",
+  "branch names labelled"
+ ]
+}

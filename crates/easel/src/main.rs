@@ -17,6 +17,8 @@ use easel_scene::{Animator, Assets, Reply, Script};
 use easel_host::Host;
 use easel_term::{Backend, Key, Terminal};
 
+mod bench;
+mod check;
 mod live;
 
 const USAGE: &str = "usage:
@@ -38,6 +40,13 @@ const USAGE: &str = "usage:
   easel expand <file | ->
       Print the plain ops a file becomes, one per line with its \"at\" time: the
       engine's let, defs, layout, \"@id.side\" pins, links, story and focus expanded.
+  easel check <file> [--json] [--sheet out.png]
+      Plain checks: it loads, renders without warnings, moves, has no blank frames,
+      and renders in under 33 ms at 800x450. --sheet writes 8 stills in a grid.
+      Exits non-zero if any check fails.
+  easel bench [files...] [--frames N] [--sizes WxH,..] [--out report.json]
+      Time rendering and count bytes per frame for each backend (default: the
+      scenes in ./examples). Build with --release for real numbers.
   easel send [ops...] [--to NAME]
       Send ops to a running viewer and print one JSON reply per op. Each argument is
       one or more ops; with no arguments (or \"-\") ops are read from stdin.
@@ -49,8 +58,8 @@ const USAGE: &str = "usage:
   easel --version";
 
 /// Image sources are paths relative to the scene file's folder (or absolute).
-struct FsAssets {
-    base: PathBuf,
+pub(crate) struct FsAssets {
+    pub(crate) base: PathBuf,
 }
 
 impl Assets for FsAssets {
@@ -98,6 +107,21 @@ fn main() -> ExitCode {
                 println!("{msg}");
                 ExitCode::SUCCESS
             }
+            Err(e) => {
+                eprintln!("easel: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        Some("bench") => match bench::run(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("easel: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        Some("check") => match check::run(&args[1..]) {
+            Ok(true) => ExitCode::SUCCESS,
+            Ok(false) => ExitCode::FAILURE,
             Err(e) => {
                 eprintln!("easel: {e}");
                 ExitCode::FAILURE
@@ -331,7 +355,7 @@ fn play(args: &[String]) -> Result<(), String> {
 }
 
 /// Read a script through the engine: its shorthand becomes plain timed ops.
-fn load(text: &str) -> Result<(Script, Engine), String> {
+pub(crate) fn load(text: &str) -> Result<(Script, Engine), String> {
     let mut engine = Engine::new();
     let ops = engine.expand_script(text)?;
     Ok((Script::from_values(ops).map_err(|e| e.to_string())?, engine))
@@ -419,7 +443,7 @@ fn write_apng(path: &Path, frames: &[Canvas], fps: f64) -> Result<(), String> {
     writer.finish().map_err(|e| e.to_string())
 }
 
-fn parse_size(s: &str) -> Result<(u32, u32), String> {
+pub(crate) fn parse_size(s: &str) -> Result<(u32, u32), String> {
     let bad = || format!("--size must look like 800x450 (got \"{s}\")");
     let (w, h) = s.split_once(['x', 'X']).ok_or_else(bad)?;
     let (w, h) = (w.parse::<u32>().map_err(|_| bad())?, h.parse::<u32>().map_err(|_| bad())?);

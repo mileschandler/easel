@@ -1,0 +1,12 @@
+{
+ "id": "bar-chart",
+ "category": "data",
+ "prompt": "An animated bar chart of monthly signups, Jan to Jun: 120, 180, 150, 260, 310, 400. The bars grow in one after another and each shows its value.",
+ "seconds": 10,
+ "expect": [
+  "six bars labelled Jan to Jun",
+  "bar heights proportional to 120, 180, 150, 260, 310, 400",
+  "bars growing in one after another",
+  "each bar's value shown"
+ ]
+}

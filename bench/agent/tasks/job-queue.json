@@ -1,0 +1,13 @@
+{
+ "id": "job-queue",
+ "category": "explainer",
+ "prompt": "Explain how a job queue with retries works: producers put jobs on a queue, workers take them, a failed job is retried, and after two failures it goes to a dead-letter queue. Show one job failing twice and landing in the dead-letter queue. Use captions.",
+ "seconds": 30,
+ "expect": [
+  "producers, a queue, workers and a dead-letter queue, labelled",
+  "jobs visibly moving between them",
+  "one job failing, being retried, failing again",
+  "that job ending in the dead-letter queue",
+  "captions explaining each step"
+ ]
+}
