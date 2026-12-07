@@ -1,0 +1,481 @@
+{
+  "op": "scene",
+  "canvas": [
+    768,
+    432
+  ],
+  "background": "#0f1727",
+  "look": {
+    "pixel": 432,
+    "font": "pixel"
+  },
+  "nodes": [
+    {
+      "id": "stack",
+      "type": "image",
+      "src": "orders-request-stack.png",
+      "x": 0,
+      "y": 0,
+      "w": 768,
+      "h": 432
+    },
+    {
+      "id": "incoming",
+      "type": "sprite",
+      "x": -5,
+      "y": -4,
+      "px": 1,
+      "pixels": [
+        ".....A.....",
+        "...ABBA....",
+        ".ABBCBBA...",
+        "ABCCDCCBBA.",
+        ".ABBCCBBA..",
+        "...ABBA....",
+        ".....A....."
+      ],
+      "colors": {
+        "A": "#96eaf6",
+        "B": "#ebead2",
+        "C": "#fff6e3",
+        "D": "white"
+      },
+      "follow": {
+        "path": "M58 244 L115 222 L197 190 L215 197 L266 177",
+        "progress": "=clamp((mod(t,12)-0)/1.55,0,1)"
+      },
+      "opacity": "=mod(t,12)>=0 && mod(t,12)<1.55 ? 1 : 0"
+    },
+    {
+      "id": "cache-read",
+      "type": "sprite",
+      "x": -5,
+      "y": -4,
+      "px": 1,
+      "pixels": [
+        ".....A.....",
+        "...ABBA....",
+        ".ABBCBBA...",
+        "ABCCDCCBBA.",
+        ".ABBCCBBA..",
+        "...ABBA....",
+        ".....A....."
+      ],
+      "colors": {
+        "A": "#86ecc1",
+        "B": "#ebead2",
+        "C": "#fff6e3",
+        "D": "white"
+      },
+      "follow": {
+        "path": "M266 177 L395 125",
+        "progress": "=clamp((mod(t,12)-1.55)/0.6500000000000001,0,1)"
+      },
+      "opacity": "=mod(t,12)>=1.55 && mod(t,12)<2.2 ? 1 : 0"
+    },
+    {
+      "id": "cache-miss",
+      "type": "sprite",
+      "x": -5,
+      "y": -4,
+      "px": 1,
+      "pixels": [
+        ".....A.....",
+        "...ABBA....",
+        ".ABBCBBA...",
+        "ABCCDCCBBA.",
+        ".ABBCCBBA..",
+        "...ABBA....",
+        ".....A....."
+      ],
+      "colors": {
+        "A": "#86ecc1",
+        "B": "#ebead2",
+        "C": "#fff6e3",
+        "D": "white"
+      },
+      "follow": {
+        "path": "M395 125 L266 177",
+        "progress": "=clamp((mod(t,12)-2.2)/0.6999999999999997,0,1)"
+      },
+      "opacity": "=mod(t,12)>=2.2 && mod(t,12)<2.9 ? 1 : 0"
+    },
+    {
+      "id": "query",
+      "type": "sprite",
+      "x": -5,
+      "y": -4,
+      "px": 1,
+      "pixels": [
+        ".....A.....",
+        "...ABBA....",
+        ".ABBCBBA...",
+        "ABCCDCCBBA.",
+        ".ABBCCBBA..",
+        "...ABBA....",
+        ".....A....."
+      ],
+      "colors": {
+        "A": "#ffc078",
+        "B": "#ebead2",
+        "C": "#fff6e3",
+        "D": "white"
+      },
+      "follow": {
+        "path": "M266 177 L377 221 L488 177 L596 220",
+        "progress": "=clamp((mod(t,12)-2.9)/1.1,0,1)"
+      },
+      "opacity": "=mod(t,12)>=2.9 && mod(t,12)<4 ? 1 : 0"
+    },
+    {
+      "id": "query-result",
+      "type": "sprite",
+      "x": -5,
+      "y": -4,
+      "px": 1,
+      "pixels": [
+        ".....A.....",
+        "...ABBA....",
+        ".ABBCBBA...",
+        "ABCCDCCBBA.",
+        ".ABBCCBBA..",
+        "...ABBA....",
+        ".....A....."
+      ],
+      "colors": {
+        "A": "#ffc078",
+        "B": "#ebead2",
+        "C": "#fff6e3",
+        "D": "white"
+      },
+      "follow": {
+        "path": "M596 220 L488 177 L377 221 L266 177",
+        "progress": "=clamp((mod(t,12)-8)/1,0,1)"
+      },
+      "opacity": "=mod(t,12)>=8 && mod(t,12)<9 ? 1 : 0"
+    },
+    {
+      "id": "http-response",
+      "type": "sprite",
+      "x": -5,
+      "y": -4,
+      "px": 1,
+      "pixels": [
+        ".....A.....",
+        "...ABBA....",
+        ".ABBCBBA...",
+        "ABCCDCCBBA.",
+        ".ABBCCBBA..",
+        "...ABBA....",
+        ".....A....."
+      ],
+      "colors": {
+        "A": "#96eaf6",
+        "B": "#ebead2",
+        "C": "#fff6e3",
+        "D": "white"
+      },
+      "follow": {
+        "path": "M266 177 L215 197 L197 190 L115 222 L58 244",
+        "progress": "=clamp((mod(t,12)-9)/1.1999999999999993,0,1)"
+      },
+      "opacity": "=mod(t,12)>=9 && mod(t,12)<10.2 ? 1 : 0"
+    },
+    {
+      "id": "enqueue",
+      "type": "sprite",
+      "x": -5,
+      "y": -4,
+      "px": 1,
+      "pixels": [
+        ".....A.....",
+        "...ABBA....",
+        ".ABBCBBA...",
+        "ABCCDCCBBA.",
+        ".ABBCCBBA..",
+        "...ABBA....",
+        ".....A....."
+      ],
+      "colors": {
+        "A": "#b5a4f3",
+        "B": "#ebead2",
+        "C": "#fff6e3",
+        "D": "white"
+      },
+      "follow": {
+        "path": "M266 177 L231 191 L354 240 L328 251",
+        "progress": "=clamp((mod(t,12)-9.1)/1.0,0,1)"
+      },
+      "opacity": "=mod(t,12)>=9.1 && mod(t,12)<10.1 ? 1 : 0"
+    },
+    {
+      "id": "dequeue",
+      "type": "sprite",
+      "x": -5,
+      "y": -4,
+      "px": 1,
+      "pixels": [
+        ".....A.....",
+        "...ABBA....",
+        ".ABBCBBA...",
+        "ABCCDCCBBA.",
+        ".ABBCCBBA..",
+        "...ABBA....",
+        ".....A....."
+      ],
+      "colors": {
+        "A": "#b5a4f3",
+        "B": "#ebead2",
+        "C": "#fff6e3",
+        "D": "white"
+      },
+      "follow": {
+        "path": "M328 251 L411 284 L424 279 L488 305",
+        "progress": "=clamp((mod(t,12)-10.1)/1.5,0,1)"
+      },
+      "opacity": "=mod(t,12)>=10.1 && mod(t,12)<11.6 ? 1 : 0"
+    },
+    {
+      "id": "phase0",
+      "type": "text",
+      "x": 264,
+      "y": 389,
+      "text": "Gateway forwards request",
+      "size": 18,
+      "fill": "#96eaf6",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=0 && mod(t,12)<1.55 ? 1 : 0"
+    },
+    {
+      "id": "detail0",
+      "type": "text",
+      "x": 265,
+      "y": 412,
+      "text": "GET /orders",
+      "size": 12,
+      "fill": "#b7c8d4",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=0 && mod(t,12)<1.55 ? 1 : 0"
+    },
+    {
+      "id": "phase1",
+      "type": "text",
+      "x": 264,
+      "y": 389,
+      "text": "Checking Redis",
+      "size": 18,
+      "fill": "#86ecc1",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=1.55 && mod(t,12)<2.2 ? 1 : 0"
+    },
+    {
+      "id": "detail1",
+      "type": "text",
+      "x": 265,
+      "y": 412,
+      "text": "lookup orders:list",
+      "size": 12,
+      "fill": "#b7c8d4",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=1.55 && mod(t,12)<2.2 ? 1 : 0"
+    },
+    {
+      "id": "phase2",
+      "type": "text",
+      "x": 264,
+      "y": 389,
+      "text": "Cache miss",
+      "size": 18,
+      "fill": "#86ecc1",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=2.2 && mod(t,12)<2.9 ? 1 : 0"
+    },
+    {
+      "id": "detail2",
+      "type": "text",
+      "x": 265,
+      "y": 412,
+      "text": "orders:list is absent",
+      "size": 12,
+      "fill": "#b7c8d4",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=2.2 && mod(t,12)<2.9 ? 1 : 0"
+    },
+    {
+      "id": "phase3",
+      "type": "text",
+      "x": 264,
+      "y": 389,
+      "text": "API sends query",
+      "size": 18,
+      "fill": "#ffc078",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=2.9 && mod(t,12)<4 ? 1 : 0"
+    },
+    {
+      "id": "detail3",
+      "type": "text",
+      "x": 265,
+      "y": 412,
+      "text": "SELECT * FROM orders",
+      "size": 12,
+      "fill": "#b7c8d4",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=2.9 && mod(t,12)<4 ? 1 : 0"
+    },
+    {
+      "id": "phase4",
+      "type": "text",
+      "x": 264,
+      "y": 389,
+      "text": "Waiting on PostgreSQL",
+      "size": 18,
+      "fill": "#ffc078",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=4 && mod(t,12)<8 ? 1 : 0"
+    },
+    {
+      "id": "detail4",
+      "type": "text",
+      "x": 265,
+      "y": 412,
+      "text": "SELECT * FROM orders",
+      "size": 12,
+      "fill": "#b7c8d4",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=4 && mod(t,12)<8 ? 1 : 0"
+    },
+    {
+      "id": "phase5",
+      "type": "text",
+      "x": 264,
+      "y": 389,
+      "text": "Rows returned",
+      "size": 18,
+      "fill": "#ffc078",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=8 && mod(t,12)<9 ? 1 : 0"
+    },
+    {
+      "id": "detail5",
+      "type": "text",
+      "x": 265,
+      "y": 412,
+      "text": "API encodes the result",
+      "size": 12,
+      "fill": "#b7c8d4",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=8 && mod(t,12)<9 ? 1 : 0"
+    },
+    {
+      "id": "phase6",
+      "type": "text",
+      "x": 264,
+      "y": 389,
+      "text": "200 OK",
+      "size": 18,
+      "fill": "#96eaf6",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=9 && mod(t,12)<10.2 ? 1 : 0"
+    },
+    {
+      "id": "detail6",
+      "type": "text",
+      "x": 265,
+      "y": 412,
+      "text": "response returns to the caller",
+      "size": 12,
+      "fill": "#b7c8d4",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=9 && mod(t,12)<10.2 ? 1 : 0"
+    },
+    {
+      "id": "phase7",
+      "type": "text",
+      "x": 264,
+      "y": 389,
+      "text": "Worker consumes job",
+      "size": 18,
+      "fill": "#b5a4f3",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=10.2 && mod(t,12)<12 ? 1 : 0"
+    },
+    {
+      "id": "detail7",
+      "type": "text",
+      "x": 265,
+      "y": 412,
+      "text": "off the request path",
+      "size": 12,
+      "fill": "#b7c8d4",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=10.2 && mod(t,12)<12 ? 1 : 0"
+    },
+    {
+      "id": "query-meter-track",
+      "type": "rect",
+      "x": 647,
+      "y": 197,
+      "w": 87,
+      "h": 5,
+      "fill": "#344253",
+      "stroke": "none",
+      "opacity": "=mod(t,12)>=4 && mod(t,12)<8 ? 1 : 0"
+    },
+    {
+      "id": "query-meter",
+      "type": "rect",
+      "x": 647,
+      "y": 197,
+      "w": "=max(1,87*clamp((mod(t,12)-4)/4,0,1))",
+      "h": 5,
+      "fill": "#ffc078",
+      "stroke": "none",
+      "opacity": "=mod(t,12)>=4 && mod(t,12)<8 ? 1 : 0"
+    },
+    {
+      "id": "query-elapsed",
+      "type": "text",
+      "x": 647,
+      "y": 187,
+      "text": "={round(760*clamp((mod(t,12)-4)/4,0,1))} ms",
+      "size": 13,
+      "fill": "#ffc078",
+      "font": "pixel",
+      "opacity": "=mod(t,12)>=4 && mod(t,12)<8 ? 1 : 0"
+    },
+    {
+      "id": "disk-light0",
+      "type": "rect",
+      "x": 607,
+      "y": 208,
+      "w": 6,
+      "h": 2,
+      "fill": "#fffacd",
+      "stroke": "none",
+      "opacity": "=mod(t,12)>=4 && mod(t,12)<8 ? 0.5+0.5*sin(t*7+0) : 0"
+    },
+    {
+      "id": "disk-light1",
+      "type": "rect",
+      "x": 607,
+      "y": 195,
+      "w": 6,
+      "h": 2,
+      "fill": "#fffacd",
+      "stroke": "none",
+      "opacity": "=mod(t,12)>=4 && mod(t,12)<8 ? 0.5+0.5*sin(t*7+1) : 0"
+    },
+    {
+      "id": "disk-light2",
+      "type": "rect",
+      "x": 607,
+      "y": 182,
+      "w": 6,
+      "h": 2,
+      "fill": "#fffacd",
+      "stroke": "none",
+      "opacity": "=mod(t,12)>=4 && mod(t,12)<8 ? 0.5+0.5*sin(t*7+2) : 0"
+    }
+  ]
+}

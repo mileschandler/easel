@@ -2,9 +2,9 @@
 
 Live, animated visuals for AI coding agents, in a terminal pane beside them.
 
-![Four original pixel-art scenes rendered by Easel: a sunset train crossing a trestle, rain over a glasshouse, a submersible among jellyfish, and an isometric tech stack carrying requests and background jobs.](docs/images/easel-gallery.png)
+![Isometric trace of GET /orders. After a Redis cache miss, PostgreSQL takes 760 ms of the 840 ms response. A worker handles a queued job on a separate path.](docs/images/orders-request-stack.gif)
 
-Play [these scenes](examples/gallery) with Easel. Follow a request through Copper Exchange with `easel play examples/gallery/copper-exchange.json`.
+Play the trace in your terminal with `easel play examples/gallery/orders-request-stack.json`, or browse the [example gallery](examples/gallery).
 
 An agent describes a scene in a small JSON language (nodes with animatable properties,
 keyframes, formulas, shaders) and streams changes to it; easel draws it as fine-grained
