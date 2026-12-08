@@ -112,3 +112,44 @@ the engine, a skill or the prompt. `--prompt other.md` swaps the prompt template
 A file in `bench/agent/tasks/`: `id`, `category`, the `prompt` the agent sees, `seconds`
 (about how long it should run, 0 for a loop) and `expect`, the list of things the judge
 checks for. Keep prompts short and concrete, the way a person would ask.
+
+## Experiment: a diffusion model as the writer
+
+Question: can a diffusion LLM, which writes about 1,000 tokens a second, replace the agent as
+the scene writer, and what does it cost in quality? `cargo bench-agent diffuse` is a writer with
+no agent loop: a chat model (Inception's Mercury through its OpenAI-style API) writes the whole
+scene in one reply, `easel check --json` validates it, and failed checks go back to the model
+for up to `--rounds` tries. `--samples N` writes N drafts in parallel and keeps the best one
+(passing first, then fewer rounds). It never sees the stills: only the text of the checks.
+
+It plugs in as the `agent` of a config and prints a log in Claude Code's shape, so checks,
+judging, reports and `compare` are the same for every arm. Its own files land beside the run:
+`draft<k>.jsonl` (each reply and its usage) and `draft<k>.scene.jsonl`.
+
+Arms, all on the same tasks, prompt template, checks and judge:
+
+| Arm | Command |
+|---|---|
+| A. Claude Code (`config.json`) | `cargo bench-agent run --label claude` |
+| B. Mercury 2, one draft, up to 3 check rounds | `cargo bench-agent run --config bench/agent/config-mercury.json --label mercury` |
+| C. Mercury 2, best of 4 drafts | `cargo bench-agent run --config bench/agent/config-mercury-best4.json --label mercury-best4` |
+
+```sh
+export INCEPTION_API_KEY=...          # read by the writer, handed to curl on stdin
+cargo bench-agent compare bench/results/<claude> bench/results/<mercury>
+cargo bench-agent compare bench/results/<claude> bench/results/<mercury-best4>
+```
+
+Written down before the first run, so the result can't move the goalposts:
+
+- **H1, speed:** B's median wall time per task is at least 5x lower than A's.
+- **H2, cost:** B costs at least 10x less per task than A, judge excluded.
+- **H3, quality:** B's mean judge score is within 0.5 of A's; C closes at least half of any gap.
+- **Pass rate** is reported for every arm; an arm under 80% fails regardless of speed.
+
+Differences between arms, on purpose: the writer gets `docs/LANGUAGE.md` and three examples
+(`--examples`, default dog-swing, earth, explainer-engine) inline, where the agent reads what it
+chooses; the agent can look at its stills, the writer can't. `cat-seesaw` is the open-ended
+"anything" task (a subject not in `examples/`). Mercury 2 prices ($0.25 in / $0.75 out per
+million tokens) are in the configs; set `--price-in` / `--price-out` for other models, and
+`--model mercury-2.5` or `--api-base` to try others.

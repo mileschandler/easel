@@ -15,6 +15,11 @@ pub fn config() -> Res<Value> {
     read_json(&here().join("config.json"))
 }
 
+/// This program, for configs whose agent is `{bench} diffuse ...`.
+fn bench_bin() -> String {
+    std::env::current_exe().map(|p| posix(&p)).unwrap_or_else(|_| "easel-bench".into())
+}
+
 /// Builds easel (a no-op when it is current) so a run never uses a stale binary.
 pub fn easel_bin() -> Res<PathBuf> {
     let ok = std::process::Command::new("cargo")
@@ -132,7 +137,7 @@ fn run_agent(task: &Value, run_dir: &Path, cfg: &Value, template: &str, easel: &
     std::fs::create_dir_all(run_dir).map_err(|e| format!("{}: {e}", run_dir.display()))?;
     let prompt = agent_prompt(task, template);
     write(&run_dir.join("prompt.txt"), &prompt)?;
-    let vars = [("model", cfg["model"].as_str().unwrap_or("").to_string()), ("repo", posix(&repo())), ("budget", cfg["budget_usd"].to_string())];
+    let vars = [("model", cfg["model"].as_str().unwrap_or("").to_string()), ("repo", posix(&repo())), ("budget", cfg["budget_usd"].to_string()), ("bench", bench_bin())];
     let argv = argv(cfg, "agent", &vars)?;
     let limit = Duration::from_secs_f64(cfg["time_limit_s"].as_f64().unwrap_or(900.0));
     let start = Instant::now();
@@ -272,10 +277,15 @@ pub struct RunArgs {
     pub prompt: Option<PathBuf>,
     pub out: Option<PathBuf>,
     pub judge: bool,
+    /// Another config file (for example config-mercury.json) instead of config.json.
+    pub config: Option<PathBuf>,
 }
 
 pub fn cmd_run(a: RunArgs) -> Res<()> {
-    let mut cfg = config()?;
+    let mut cfg = match &a.config {
+        Some(p) => read_json(p)?,
+        None => config()?,
+    };
     for (k, v) in a.overrides {
         cfg[k] = v;
     }
