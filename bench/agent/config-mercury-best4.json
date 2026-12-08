@@ -1,5 +1,5 @@
 {
- "model": "inception/mercury-2",
+ "model": "inception/mercury-3",
  "judge_model": "claude-opus-5-5",
  "runs": 3,
  "judge_samples": 3,
@@ -16,9 +16,9 @@
   "--rounds",
   "3",
   "--price-in",
-  "0.25",
+  "0.10",
   "--price-out",
-  "0.75",
+  "0.35",
   "--api-base",
   "https://ai-gateway.vercel.sh/v1",
   "--key-env",

@@ -131,8 +131,8 @@ Arms, all on the same tasks, prompt template, checks and judge:
 | Arm | Command |
 |---|---|
 | A. Claude Code (`config.json`) | `cargo bench-agent run --label claude` |
-| B. Mercury 2, one draft, up to 3 check rounds | `cargo bench-agent run --config bench/agent/config-mercury.json --label mercury` |
-| C. Mercury 2, best of 4 drafts | `cargo bench-agent run --config bench/agent/config-mercury-best4.json --label mercury-best4` |
+| B. Mercury 3, one draft, up to 3 check rounds | `cargo bench-agent run --config bench/agent/config-mercury.json --label mercury` |
+| C. Mercury 3, best of 4 drafts | `cargo bench-agent run --config bench/agent/config-mercury-best4.json --label mercury-best4` |
 
 ```sh
 export AI_GATEWAY_API_KEY=...         # read by the writer, handed to curl on stdin
@@ -150,8 +150,10 @@ Written down before the first run, so the result can't move the goalposts:
 Differences between arms, on purpose: the writer gets `docs/LANGUAGE.md` and three examples
 (`--examples`, default dog-swing, earth, explainer-engine) inline, where the agent reads what it
 chooses; the agent can look at its stills, the writer can't. `cat-seesaw` is the open-ended
-"anything" task (a subject not in `examples/`). Mercury 2 prices ($0.25 in / $0.75 out per
-million tokens) are in the configs; set `--price-in` / `--price-out` for other models, and
-`--model inception/mercury-2.5` to try others. The configs go through Vercel AI Gateway because
+"anything" task (a subject not in `examples/`). Mercury 3 prices on Vercel ($0.10 in / $0.35 out per
+million tokens, checked 2026-12-08) are in the configs. The hypotheses were written with Mercury 2
+in mind and are unchanged; Vercel only serves Mercury 3, which it lists as deprecated on
+2026-12-28; set `--price-in` / `--price-out` for other models, and
+`--model` to try others. The configs go through Vercel AI Gateway because
 Inception's own API is closed to new sign-ups and OpenRouter no longer serves Mercury; `--api-base https://api.inceptionlabs.ai/v1
 --key-env INCEPTION_API_KEY --model mercury-2` uses it directly for existing accounts.
