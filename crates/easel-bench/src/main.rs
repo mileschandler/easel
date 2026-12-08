@@ -2,6 +2,7 @@
 //! A dev tool for this repo, kept out of the `easel` binary on purpose: easel never needs to
 //! know about agents, judges or rubrics. See bench/README.md.
 
+mod diffuse;
 mod run;
 mod stats;
 mod util;
@@ -16,7 +17,10 @@ const USAGE: &str = "cargo bench-agent <command>
 
   run [--tasks a,b] [--runs N] [--model M] [--judge-model M] [--jobs N]
       [--judge-samples N] [--budget-usd X] [--label NAME] [--prompt FILE]
-      [--out DIR] [--no-judge]       run the agent on tasks, check and judge
+      [--out DIR] [--no-judge] [--config FILE]
+                                     run the agent on tasks, check and judge
+  diffuse --model M [...]            a chat-model scene writer (no agent) to use as the
+                                     \"agent\" in a config; see bench/agent/config-mercury.json
   judge <dir>                        judge (again) every run in a results folder
   report <dir>                       write report.md / report.json for a results folder
   compare <before> <after>           what got better or worse, beyond the noise
@@ -54,6 +58,7 @@ fn dispatch(args: &[String]) -> Result<ExitCode, String> {
     };
     match cmd.as_str() {
         "run" => run::cmd_run(run_args(rest)?)?,
+        "diffuse" => diffuse::cmd(rest)?,
         "judge" => run::cmd_judge(&one_dir(rest, "judge")?)?,
         "report" => stats::report(&one_dir(rest, "report")?)?,
         "baseline" => stats::cmd_baseline(&one_dir(rest, "baseline")?)?,
@@ -90,7 +95,7 @@ fn dispatch(args: &[String]) -> Result<ExitCode, String> {
 }
 
 fn run_args(rest: &[String]) -> Result<run::RunArgs, String> {
-    let mut a = run::RunArgs { tasks: None, overrides: Vec::new(), label: None, prompt: None, out: None, judge: true };
+    let mut a = run::RunArgs { tasks: None, overrides: Vec::new(), label: None, prompt: None, out: None, judge: true, config: None };
     let mut it = rest.iter();
     while let Some(flag) = it.next() {
         if flag == "--no-judge" {
@@ -104,6 +109,7 @@ fn run_args(rest: &[String]) -> Result<run::RunArgs, String> {
             "--label" => a.label = Some(v.clone()),
             "--prompt" => a.prompt = Some(PathBuf::from(v)),
             "--out" => a.out = Some(PathBuf::from(v)),
+            "--config" => a.config = Some(PathBuf::from(v)),
             "--model" => a.overrides.push(("model", json!(v))),
             "--judge-model" => a.overrides.push(("judge_model", json!(v))),
             "--runs" => a.overrides.push(("runs", int(v)?)),
