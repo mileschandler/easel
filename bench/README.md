@@ -164,3 +164,19 @@ in mind and are unchanged; Vercel only serves Mercury 3, which it lists as depre
 `--model` to try others. The configs go through Vercel AI Gateway because
 Inception's own API is closed to new sign-ups and OpenRouter no longer serves Mercury; `--api-base https://api.inceptionlabs.ai/v1
 --key-env INCEPTION_API_KEY --model mercury-2` uses it directly for existing accounts.
+
+## Experiment: fewer agent steps
+
+The diffusion experiment showed Claude's time is its agent loop (17.5 turns a scene), not its
+typing. Two arms test cheap ways to cut it, against the Claude baseline (`claude-sonnet-5-5`,
+default prompt):
+
+| Arm | Command |
+|---|---|
+| Haiku as the agent | `cargo bench-agent run --model claude-haiku-5-5 --label haiku` |
+| Reference in the prompt | `cargo bench-agent run --prompt bench/agent/prompt-inline.md --label sonnet-inline` |
+
+`prompt-inline.md` pastes `docs/LANGUAGE.md` into the prompt (`{language}`), so the agent needn't
+spend turns reading it. Written down before the runs: an arm is a win if its wall time per run is
+at least 30% lower than the baseline's, its judge score is within 0.3, and its pass rate stays at
+or above 90%.

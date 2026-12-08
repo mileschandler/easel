@@ -71,7 +71,10 @@ fn agent_prompt(task: &Value, template: &str) -> String {
     } else {
         "It should loop forever (or never stop moving); no fixed length.".into()
     };
-    fill(template, &[("prompt", task["prompt"].as_str().unwrap_or("").into()), ("length", length), ("repo", posix(&repo()))])
+    // `{language}` pastes docs/LANGUAGE.md into the prompt, for prompts that give the agent the
+    // reference up front instead of having it read the file.
+    let language = if template.contains("{language}") { read(&repo().join("docs").join("LANGUAGE.md")).unwrap_or_default() } else { String::new() };
+    fill(template, &[("prompt", task["prompt"].as_str().unwrap_or("").into()), ("length", length), ("repo", posix(&repo())), ("language", language)])
 }
 
 /// Whether a shell command runs easel (`easel ...` or `easel.exe ...`).
