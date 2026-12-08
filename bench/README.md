@@ -147,6 +147,13 @@ Written down before the first run, so the result can't move the goalposts:
 - **H3, quality:** B's mean judge score is within 0.5 of A's; C closes at least half of any gap.
 - **Pass rate** is reported for every arm; an arm under 80% fails regardless of speed.
 
+Rate limits: Vercel allows Mercury 3 5 requests a minute on a default account, so the Mercury
+configs run one task at a time (`jobs: 1`) and pace requests (`--rpm 5`). Refused requests (429)
+are retried after the wait the provider names. The writer reports its time without the waiting
+(`active_ms`), and that is its `wall_s`, as if unthrottled: for best of N, the slowest draft's
+time, since drafts run in parallel. The raw time is kept as `wall_s_raw`, and the waiting as
+`rate_limit_wait_ms`.
+
 Differences between arms, on purpose: the writer gets `docs/LANGUAGE.md` and three examples
 (`--examples`, default dog-swing, earth, explainer-engine) inline, where the agent reads what it
 chooses; the agent can look at its stills, the writer can't. `cat-seesaw` is the open-ended

@@ -115,6 +115,10 @@ pub fn parse_stream(path: &Path) -> Map<String, Value> {
                 m["turns"] = json!(n(&ev["num_turns"]));
                 m["cost_usd"] = ev["total_cost_usd"].clone();
                 m["agent_ms"] = ev["duration_ms"].clone();
+                if ev["active_ms"].is_u64() {
+                    m["active_ms"] = ev["active_ms"].clone();
+                    m["rate_limit_wait_ms"] = ev["rate_limit_wait_ms"].clone();
+                }
                 m["input_tokens"] = json!(n(&u["input_tokens"]));
                 m["output_tokens"] = json!(n(&u["output_tokens"]));
                 m["cache_read_tokens"] = json!(n(&u["cache_read_input_tokens"]));
@@ -144,7 +148,18 @@ fn run_agent(task: &Value, run_dir: &Path, cfg: &Value, template: &str, easel: &
     let (log, err) = (run_dir.join("agent.jsonl"), run_dir.join("agent-stderr.txt"));
     let ran = run(&argv, &prompt, run_dir, easel.parent(), limit, Some((&log, &err)))?;
     let mut m = parse_stream(&log);
-    m.insert("wall_s".into(), json!((start.elapsed().as_secs_f64() * 10.0).round() / 10.0));
+    let elapsed = (start.elapsed().as_secs_f64() * 10.0).round() / 10.0;
+    // A writer that waited on a provider's rate limit reports its time without the waiting;
+    // that is the comparable wall time. The raw time is kept beside it.
+    match m.get("active_ms").and_then(Value::as_f64) {
+        Some(ms) => {
+            m.insert("wall_s".into(), json!((ms / 100.0).round() / 10.0));
+            m.insert("wall_s_raw".into(), json!(elapsed));
+        }
+        None => {
+            m.insert("wall_s".into(), json!(elapsed));
+        }
+    }
     m.insert("timed_out".into(), json!(ran.timed_out));
     m.insert("model".into(), cfg["model"].clone());
     Ok(m)
