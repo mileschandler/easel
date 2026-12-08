@@ -117,7 +117,7 @@ checks for. Keep prompts short and concrete, the way a person would ask.
 
 Question: can a diffusion LLM, which writes about 1,000 tokens a second, replace the agent as
 the scene writer, and what does it cost in quality? `cargo bench-agent diffuse` is a writer with
-no agent loop: a chat model (Inception's Mercury, through OpenRouter's OpenAI-style API) writes the whole
+no agent loop: a chat model (Inception's Mercury, through Vercel AI Gateway's OpenAI-style API) writes the whole
 scene in one reply, `easel check --json` validates it, and failed checks go back to the model
 for up to `--rounds` tries. `--samples N` writes N drafts in parallel and keeps the best one
 (passing first, then fewer rounds). It never sees the stills: only the text of the checks.
@@ -135,7 +135,7 @@ Arms, all on the same tasks, prompt template, checks and judge:
 | C. Mercury 2, best of 4 drafts | `cargo bench-agent run --config bench/agent/config-mercury-best4.json --label mercury-best4` |
 
 ```sh
-export OPENROUTER_API_KEY=...         # read by the writer, handed to curl on stdin
+export AI_GATEWAY_API_KEY=...         # read by the writer, handed to curl on stdin
 cargo bench-agent compare bench/results/<claude> bench/results/<mercury>
 cargo bench-agent compare bench/results/<claude> bench/results/<mercury-best4>
 ```
@@ -152,6 +152,6 @@ Differences between arms, on purpose: the writer gets `docs/LANGUAGE.md` and thr
 chooses; the agent can look at its stills, the writer can't. `cat-seesaw` is the open-ended
 "anything" task (a subject not in `examples/`). Mercury 2 prices ($0.25 in / $0.75 out per
 million tokens) are in the configs; set `--price-in` / `--price-out` for other models, and
-`--model inception/mercury-2.5` to try others. The configs go through OpenRouter because
-Inception's own API is closed to new sign-ups; `--api-base https://api.inceptionlabs.ai/v1
+`--model inception/mercury-2.5` to try others. The configs go through Vercel AI Gateway because
+Inception's own API is closed to new sign-ups and OpenRouter no longer serves Mercury; `--api-base https://api.inceptionlabs.ai/v1
 --key-env INCEPTION_API_KEY --model mercury-2` uses it directly for existing accounts.
