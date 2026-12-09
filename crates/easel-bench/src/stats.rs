@@ -12,7 +12,10 @@ use crate::util::*;
 fn metric(r: &Value, key: &str) -> Option<f64> {
     let (j, a) = (&r["judge"], &r["agent"]);
     match key {
-        "pass" => Some(if truthy(&r["check"]["ok"]) { 1.0 } else { 0.0 }),
+        "pass" => Some(if r["ok"].as_bool().unwrap_or_else(|| truthy(&r["check"]["ok"])) { 1.0 } else { 0.0 }),
+        "paint_s" => r["prompt_to_paint_s"].as_f64(),
+        "draft_s" => r["attempts"][0]["writer_s"].as_f64(),
+        "attempts" => r["attempts"].as_array().map(|v| v.len() as f64),
         "score" => j["median"]["overall"].as_f64(),
         "vs_ref" => j["pairwise"]["vs_reference"].as_f64(),
         "out_tokens" => a["output_tokens"].as_f64(),
@@ -37,7 +40,8 @@ fn by_task(results: &[Value]) -> BTreeMap<String, Vec<&Value>> {
 }
 
 fn values(rs: &[&Value], key: &str) -> Vec<f64> {
-    nums(&rs.iter().map(|r| metric(r, key)).collect::<Vec<_>>())
+    let values = nums(&rs.iter().map(|r| metric(r, key)).collect::<Vec<_>>());
+    if key == "paint_s" && values.len() != rs.len() { Vec::new() } else { values }
 }
 
 const COLS: [&str; 9] = ["pass", "score", "score_sd", "vs_ref", "wall_s", "turns", "easel_calls", "out_tokens", "cost_usd"];
@@ -71,8 +75,11 @@ pub fn summarise(root: &Path) -> Res<Value> {
 }
 
 pub fn report(root: &Path) -> Res<()> {
-    let s = summarise(root)?;
     let meta = read_json(&root.join("meta.json")).unwrap_or(json!({}));
+    if meta["writer"].is_array() && meta["terminal"].is_object() {
+        return crate::cold::report(root).map(|_| ());
+    }
+    let s = summarise(root)?;
     let mut full = json!({"meta": meta});
     for (k, v) in s.as_object().unwrap() {
         full[k] = v.clone();
@@ -160,13 +167,20 @@ fn two(x: f64) -> String {
 pub fn compare(before: &Path, after: &Path) -> Res<usize> {
     println!("before: {}\nafter:  {}", before.display(), after.display());
     let metas = [before, after].map(|d| read_json(&d.join("meta.json")).unwrap_or(json!({})));
+    let cold = |m: &Value| m["writer"].is_array() && m["terminal"].is_object();
+    if cold(&metas[0]) != cold(&metas[1]) {
+        return Err("the two benchmarks measure different timing intervals; compare two cold suites or two agent suites".into());
+    }
+    let metrics: &[(&str, i32)] = if cold(&metas[0]) {
+        &[("pass", 1), ("paint_s", -1), ("draft_s", -1), ("attempts", -1), ("score", 1)]
+    } else { &METRICS };
     for k in ["model", "judge_model", "judge_samples"] {
         let (a, b) = (&metas[0]["config"][k], &metas[1]["config"][k]);
         if a != b {
             println!("warning: {k} differs ({a} vs {b}): this compares that too");
         }
     }
-    let changed: Vec<&str> = [("commit", "commit"), ("prompt_template", "prompt")].iter().filter(|(k, _)| metas[0][*k] != metas[1][*k]).map(|(_, n)| *n).collect();
+    let changed: Vec<&str> = [("commit", "commit"), ("prompt_template", "prompt"), ("instructions", "reference"), ("writer", "writer"), ("terminal", "terminal")].iter().filter(|(k, _)| metas[0][*k] != metas[1][*k]).map(|(_, n)| *n).collect();
     println!("changed between runs: {}", if changed.is_empty() { "nothing recorded".into() } else { changed.join(", ") });
     let (ra, rb) = (results(before)?, results(after)?);
     let (a, b) = (by_task(&ra), by_task(&rb));
@@ -182,12 +196,12 @@ pub fn compare(before: &Path, after: &Path) -> Res<usize> {
     }
 
     println!();
-    println!("{:<14}{}", "task", METRICS.iter().map(|(k, _)| format!("{k:>20}")).collect::<String>());
+    println!("{:<14}{}", "task", metrics.iter().map(|(k, _)| format!("{k:>20}")).collect::<String>());
     let (mut good, mut bad, mut unsure) = (Vec::new(), Vec::new(), Vec::new());
     let mut pooled: BTreeMap<&str, Vec<(f64, Option<f64>)>> = BTreeMap::new();
     for tid in &tasks {
         let mut row = format!("{tid:<14}");
-        for (k, way) in METRICS {
+        for &(k, way) in metrics {
             let Some((mx, my, d, se)) = shift(&values(&a[*tid], k), &values(&b[*tid], k)) else {
                 row += &format!("{:>20}", "-");
                 continue;
@@ -206,8 +220,8 @@ pub fn compare(before: &Path, after: &Path) -> Res<usize> {
     }
     // All tasks: the mean of the per-task changes, so one hard task does not swamp the rest.
     let mut row = format!("{:<14}", "all (change)");
-    for (k, way) in METRICS {
-        let Some(ds) = pooled.get(k).filter(|d| !d.is_empty()) else {
+    for &(k, way) in metrics {
+        let Some(ds) = pooled.get(k).filter(|d| !d.is_empty() && (k != "paint_s" || d.len() == tasks.len())) else {
             row += &format!("{:>20}", "-");
             continue;
         };

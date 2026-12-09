@@ -2,8 +2,10 @@
 //! A dev tool for this repo, kept out of the `easel` binary on purpose: easel never needs to
 //! know about agents, judges or rubrics. See bench/README.md.
 
+mod cold;
 mod run;
 mod stats;
+mod terminal;
 mod util;
 mod viz;
 
@@ -14,6 +16,8 @@ use serde_json::json;
 
 const USAGE: &str = "cargo bench-agent <command>
 
+  cold [--reference FILE] [--runs N] [--tasks a,b | --request TEXT] [--out DIR] -- WRITER [ARGS...]
+                                     time fresh prompt through terminal output
   run [--tasks a,b] [--runs N] [--model M] [--judge-model M] [--jobs N]
       [--judge-samples N] [--budget-usd X] [--label NAME] [--prompt FILE]
       [--out DIR] [--no-judge]       run the agent on tasks, check and judge
@@ -53,6 +57,7 @@ fn dispatch(args: &[String]) -> Result<ExitCode, String> {
         return Ok(ExitCode::SUCCESS);
     };
     match cmd.as_str() {
+        "cold" => cold::run(rest)?,
         "run" => run::cmd_run(run_args(rest)?)?,
         "judge" => run::cmd_judge(&one_dir(rest, "judge")?)?,
         "report" => stats::report(&one_dir(rest, "report")?)?,

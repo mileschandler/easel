@@ -228,10 +228,13 @@ fn bench_one(path: &Path, frames: usize, repeats: usize, sizes: &[(u32, u32)]) -
         let mut anim = Animator::new(FsAssets { base: base.clone() });
         let mut script = script0.clone();
         let mut hb = encode::HalfBlock::new(160, 45);
+        let mut update_ms = 0.0;
         let mut samples = Vec::with_capacity(frames);
         let mut spreads = Vec::with_capacity(frames);
         for &t in &times {
+            let updating = Instant::now();
             script.run_to(&mut anim, t).map_err(|e| e.to_string())?;
+            update_ms += ms(updating);
             // The same frame several times: its fastest time is the steadiest measure, and
             // the spread between repeats is the noise a comparison has to see past.
             let start = Instant::now();
@@ -266,6 +269,7 @@ fn bench_one(path: &Path, frames: usize, repeats: usize, sizes: &[(u32, u32)]) -
         per_size.push(json!({
             "size": size_name((w, h)), "mean_ms": round(mean), "p95_ms": round(p95), "max_ms": round(*samples.last().unwrap()),
             "noise": (noise * 1000.0).round() / 1000.0, "samples": in_order,
+            "mean_update_ms": round(update_ms / frames as f64), "mean_update_and_render_ms": round(mean + update_ms / frames as f64),
         }));
     }
     let n = frames as f64;

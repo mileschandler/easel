@@ -13,6 +13,7 @@
 pub mod animator;
 pub mod compile;
 pub mod scene;
+mod sketch;
 pub mod theme;
 pub mod value;
 

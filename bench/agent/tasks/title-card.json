@@ -1,5 +1,6 @@
 {
  "id": "title-card",
+ "motion": "staged",
  "category": "text",
  "prompt": "A title card that types out 'easel: graphics for agents', then reveals three short bullet points about what it does, one after another.",
  "seconds": 10,

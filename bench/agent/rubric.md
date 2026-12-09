@@ -13,8 +13,7 @@ criterion from 1 (bad) to 5 (excellent). Judge only what the stills show; the pl
   score whether the text that is there helps (5 if there is none and none is needed).
 - **motion**: across the stills, does it change in a purposeful way (things progress,
   move, appear), rather than staying frozen or being chaotic?
-- **craft**: overall polish: colour, detail, consistent style, something you would be
-  happy to show.
+- **craft**: Look for a consistent light direction, distinct highlights and shadows on the main subject, and colour variation that describes its material. In diagrams, check whether highlights help distinguish marks while labels stay legible. Judge these details on the subject itself.
 
 Anchors: 3 is "does the job, plainly"; 5 is "would impress a designer"; 1 is "broken or
 wrong". Be strict and consistent: the same image must get the same scores every time.

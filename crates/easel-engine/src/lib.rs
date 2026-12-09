@@ -97,6 +97,16 @@ impl Default for Engine {
 
 /// Strip `//` comment lines and read the JSON documents in order.
 pub fn documents(text: &str) -> R<Vec<Value>> {
+    let text = text.trim();
+    let text = match text.split_once('\n') {
+        Some((fence, body)) if ["```", "```js", "```javascript", "```json", "```jsonl"].contains(&fence.trim()) =>
+            body.strip_suffix("```").ok_or("missing closing code fence")?.trim_end(),
+        _ => text,
+    };
+    let first = text.lines().map(str::trim).find(|s| !s.is_empty() && !s.starts_with("//")).unwrap_or("");
+    if ["function ", "const ", "let ", "var "].iter().any(|prefix| first.starts_with(prefix)) {
+        return Ok(vec![json!({"op":"sketch","source":text})]);
+    }
     let body: String = text.lines().map(|l| if l.trim_start().starts_with("//") { "" } else { l }).collect::<Vec<_>>().join("\n");
     serde_json::Deserializer::from_str(&body)
         .into_iter::<Value>()
@@ -185,6 +195,11 @@ impl Engine {
                 check_resolved(&scene)?;
                 *self = next;
                 return Ok(vec![(t, scene)]);
+            }
+            "sketch" => {
+                if !o.get("source").is_some_and(Value::is_string) { return Err("sketch needs a source string".into()); }
+                *self = self.for_replacement();
+                return Ok(vec![(at.unwrap_or(base), Value::Object(o))]);
             }
             "story" => {
                 let t = at.or(now).unwrap_or(self.end);

@@ -53,6 +53,10 @@ impl AssetCache {
         AssetCache { assets: Box::new(assets), images: HashMap::new(), svgs: HashMap::new() }
     }
 
+    pub(crate) fn insert_image(&mut self, name: String, image: Image) {
+        self.images.insert(name, Ok(image));
+    }
+
     fn image(&mut self, src: &str) -> Result<Image, String> {
         let assets = &self.assets;
         self.images

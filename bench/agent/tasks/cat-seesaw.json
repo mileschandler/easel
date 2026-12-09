@@ -1,0 +1,12 @@
+{
+ "id": "cat-seesaw",
+ "category": "hero-art",
+ "prompt": "A cat and a bird riding a seesaw in a sunny playground, tipping up and down.",
+ "seconds": 0,
+ "expect": [
+  "a playground setting",
+  "a seesaw that tips up and down",
+  "a recognisable cat on one end and a bird on the other",
+  "the riders moving with the seesaw"
+ ]
+}

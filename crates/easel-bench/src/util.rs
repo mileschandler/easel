@@ -106,6 +106,7 @@ pub fn which(name: &str) -> Res<PathBuf> {
 }
 
 pub struct Ran {
+    pub success: bool,
     pub stdout: String,
     pub stderr: String,
     pub timed_out: bool,
@@ -137,23 +138,22 @@ pub fn run(argv: &[String], input: &str, cwd: &Path, path_first: Option<&Path>, 
         });
     }
     let start = Instant::now();
-    let timed_out = loop {
+    let (success, timed_out) = loop {
         if let Some(s) = child.try_wait().map_err(|e| e.to_string())? {
-            let _ = s;
-            break false;
+            break (s.success(), false);
         }
         if start.elapsed() > limit {
             let _ = child.kill();
             let _ = child.wait();
-            break true;
+            break (false, true);
         }
         std::thread::sleep(Duration::from_millis(100));
     };
     let grab = |p: &Path| std::fs::read(p).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
     let ran = if out_files.is_some() {
-        Ran { stdout: String::new(), stderr: String::new(), timed_out }
+        Ran { success, stdout: String::new(), stderr: String::new(), timed_out }
     } else {
-        let r = Ran { stdout: grab(&out_p), stderr: grab(&err_p), timed_out };
+        let r = Ran { success, stdout: grab(&out_p), stderr: grab(&err_p), timed_out };
         let _ = std::fs::remove_file(&out_p);
         let _ = std::fs::remove_file(&err_p);
         r

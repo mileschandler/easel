@@ -1,7 +1,29 @@
 # Benchmarks
 
 easel's goal is TUI animation that is cheap and fast: cheap for an agent to write, cheap
-to run, fast to the screen. Two benchmarks measure that.
+to run, fast to the screen. Three benchmarks measure that.
+
+## Cold prompt to terminal animation
+
+The December 9 suite delivered 30 checked animations in a mean of 23.02 seconds. [Results, timings and animated examples](../docs/EXPERIMENT-cold.md)
+
+```sh
+cargo bench-agent cold --runs 3 -- codex exec --ignore-user-config --ephemeral \
+  --skip-git-repo-check --disable plugins --disable hooks --disable apps \
+  --disable shell_tool --disable memories --enable skip_host_skill_discovery \
+  -s read-only -m gpt-5.6-luna -c 'model_reasoning_effort="low"' \
+  -c 'web_search="disabled"' -c 'project_doc_max_bytes=0' --color never -
+```
+
+Arguments after `--` are the writer executable and its arguments. Any stateless writer that reads the prompt on stdin and writes the finished scene on stdout can use this benchmark. Configure the writer to start a fresh session and disable its own memory or retrieval. Each trial gets an empty temporary working directory outside the checkout. Its input is the same drawing reference printed by `easel prompt`, the ordinary natural-language task and its duration. The expected features and other runs' scenes stay with the evaluator.
+
+The timer starts before prompt assembly and includes writer startup, inference, checks and any repairs. A failed check sends the draft and diagnostics back to a fresh writer invocation, up to three attempts in total. The clock stops when a 120×40 pseudo-terminal receives the second complete synchronized half-block frame from the normal player. The PTY does not answer capability probes, so the measurement includes the viewer's probe timeout. Physical display scanout, installation, compilation and subsequent playback of the full animation are outside the interval.
+
+By default the suite runs all tasks three times serially. `--tasks a,b`, `--runs N` and `--out DIR` select the workload and a fresh destination. To measure the effect of a different authoring reference, pass `--reference FILE` with the same model and tasks. The harness saves the exact reference in its manifest. Results include the exact input, writer stderr, drafts, per-attempt checks, eight-frame contact sheets, writer durations and per-trial wall times. The command succeeds only when every trial delivers a checked animation and their arithmetic mean is below 30 seconds. An incomplete suite has no qualifying mean. Inspect sheets against each task's `expect` criteria for visual fidelity.
+
+Use `--request "A lighthouse beam sweeping over a fishing boat"` to benchmark your own prompt. This option defaults to one run and accepts the same writer and timing options. Run `cargo bench-agent report <result-directory>` to rebuild the per-task timing report. Use `cargo bench-agent compare <before> <after>` to compare pass rates, first-draft times, attempt counts and prompt-to-paint times across matching tasks. Use `cargo bench-agent judge <result-directory>` for the optional configured visual judge on tasks with a rubric.
+
+For tasks with a duration, the checker samples the whole requested sequence. Tasks explicitly marked `"motion":"staged"` may also satisfy the motion check by changing visibly between at least two pairs of consecutive sampled stills. The short-window motion score is recorded for both modes. Continuous-motion tasks keep the standard motion test. The original agent loop and runtime benchmark remain available below.
 
 ## 1. Runtime: how fast scenes render (free, no agent)
 

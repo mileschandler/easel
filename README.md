@@ -6,14 +6,24 @@ Live, animated visuals for AI coding agents, in a terminal pane beside them.
 
 Play the trace in your terminal with `easel play examples/gallery/orders-request-stack.json`, or browse the [example gallery](examples/gallery).
 
-An agent describes a scene in a small JSON language (nodes with animatable properties,
-keyframes, formulas, shaders) and streams changes to it; easel draws it as fine-grained
-pixel art at 15–30 fps without the agent in the frame loop. Any terminal works: Kitty
+An agent can write a JavaScript drawing or stream JSON scene edits with keyframes, formulas and shaders. Easel plays the result as pixel art at 15–30 fps without calling the agent again. Any terminal works: Kitty
 graphics, Sixel, or true-colour half-blocks.
 
 Status: rendering, the scene language, live updates, Windows Terminal setup, and sibling
 viewers in Rex and Ghostty on macOS work. Decisions are logged in [docs/DECISIONS.md](docs/DECISIONS.md);
 the original design is [docs/HANDOFF.md](docs/HANDOFF.md).
+
+## Shaded pixel art
+
+Play a bundled sketch from any directory, or export its source to use as a starting point.
+
+```sh
+easel play --example planet
+easel example                  # list all eleven sketches
+easel example loom > scarf.js  # edit the drawing and play it with easel play scarf.js
+```
+
+For a new subject, `easel prompt "your animation request"` prints the drawing API and the pixel-art guidance for a fresh agent. Use `shade(highlight, midtone, shadow, "round")` for a curved surface, a sprite palette for hand-placed accents, or `bitmap` for per-pixel lighting and texture. [See three before-and-after animations](docs/images/shaded-comparison.gif)
 
 ## Layout
 
@@ -22,7 +32,7 @@ Each layer only knows the one below it.
 | Crate | Role | Knows about |
 |---|---|---|
 | `crates/easel-gfx` | 2D drawing and animation runtime: a `Stage` of nodes rendered at any moment `t` to RGBA, plus looks (pixel grain, palettes). | pixels only |
-| `crates/easel-scene` | The scene language: JSON scenes and ops compiled to a `Stage`. | easel-gfx |
+| `crates/easel-scene` | The scene language, including JSON scenes, live ops and time-sampled JavaScript drawings compiled to a `Stage`. | easel-gfx |
 | `crates/easel-engine` | Shorthand that expands to plain scene ops: `let`, `defs`, `layout`, `"@id.side"` pins, `links`, a `story` of steps, camera `focus`. Knows no domain nouns or named effects; `easel expand` shows its output. | serde_json only |
 | `crates/easel-term` | Show frames in a terminal over the TTY: probe what it can draw, encode Kitty / Sixel / half-blocks, keys. Protocols, never terminal brands. | easel-gfx |
 | `crates/easel-host` | Integration with specific terminal applications: Windows Terminal profile setup and opening sibling panes in Rex and Ghostty. | nothing |
@@ -116,6 +126,25 @@ cargo run -p easel-gfx --example showcase -- .                        # the Rust
 Golden images live in `crates/easel-scene/tests/golden/`. After an intended rendering
 change, regenerate them with `EASEL_BLESS=1 cargo test -p easel-scene --test golden`
 and look at the diffs before committing.
+
+## From a fresh prompt to an animation
+
+Run `easel prompt "your animation request"` and give its output to a fresh agent. Save the reply as `sketch.js`, then run `easel play sketch.js`. The prompt contains the drawing API. The writer can use ordinary JavaScript loops, coordinates, colors and time, including a function that chooses the color of each pixel.
+
+```sh
+easel prompt "A ribbon twisting into a figure eight" | (
+  cd "$(mktemp -d)" || exit 1
+  codex exec --ignore-user-config --ephemeral --skip-git-repo-check \
+    --disable plugins --disable hooks --disable apps --disable shell_tool --disable memories \
+    --enable skip_host_skill_discovery -s read-only -c 'project_doc_max_bytes=0' \
+    -c 'web_search="disabled"' -m gpt-5.6-luna -c 'model_reasoning_effort="low"' -
+) > sketch.js
+easel play sketch.js
+```
+
+The ten-task benchmark averaged 23.02 seconds from cold prompt to terminal animation across 30 trials. [Results and animated examples](docs/EXPERIMENT-cold.md)
+
+The player embeds QuickJS. Building it from source requires Cargo and a C toolchain. Existing JSON scenes, live updates and the three terminal backends use the same renderer.
 
 ## Writing scenes and benchmarking
 

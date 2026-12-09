@@ -317,14 +317,21 @@ pub fn cmd_run(a: RunArgs) -> Res<()> {
 
 pub fn cmd_judge(root: &Path) -> Res<()> {
     let cfg = config()?;
-    let all = tasks(None)?;
+    let meta = read_json(&root.join("meta.json")).unwrap_or_default();
+    let all = match meta["task_specs"].as_array() { Some(tasks) => tasks.clone(), None => tasks(None)? };
     for rp in result_files(root) {
         let mut r = read_json(&rp)?;
         let Some(task) = all.iter().find(|t| t["id"] == r["task"]) else {
             eprintln!("  {}: no such task any more", rp.display());
             continue;
         };
-        r["judge"] = judge_run(task, rp.parent().unwrap(), &cfg);
+        let run_dir = rp.parent().unwrap();
+        let mut dir = run_dir.to_path_buf();
+        if meta["writer"].is_array() {
+            if r["ok"] != true { continue; }
+            if let Some(n) = r["attempts"].as_array().map(Vec::len) { dir = run_dir.join(format!("attempt{n}")); }
+        }
+        r["judge"] = judge_run(task, &dir, &cfg);
         write_json(&rp, &r)?;
         let shown = r["judge"]["median"]["overall"].as_f64().map(short).unwrap_or_else(|| r["judge"].to_string());
         println!("  {} run{}: {shown}", r["task"].as_str().unwrap_or("?"), r["run"]);

@@ -4,6 +4,24 @@ easel turns JSON into animated pixel graphics in a terminal. You write a file, c
 look at stills, fix, repeat. This page is everything you need; `examples/` has full scenes
 (`earth.jsonl` and `explainer-engine.jsonl` use every feature below).
 
+## Procedural sketches
+
+A file starting with `function draw(t) {` is a JavaScript sketch. The player samples it at the requested time in seconds. Compute each frame from `t` so seeking, replay, contact sheets and live playback agree. The default canvas is 320×180. `easel prompt` prints the complete drawing API, including sprites, transforms, time-stamped waypoints and per-pixel drawing.
+
+```js
+function draw(t) {
+  clear("#122037");
+  bitmap(32, 26, 128, 64, (x, y) => {
+    const wave = Math.sin(x / 9 + t * 3) + Math.cos(y / 7 - t);
+    return wave > 0 ? 0x47b8a8 : 0xffab70;
+  }, 2);
+}
+```
+
+`bitmap(x,y,w,h,paint,scale)` samples a packed 24-bit RGB integer or `null` for each transparent pixel. Larger pictures can combine layers. `group(x,y,degrees,paint)` moves a whole assembly around its local origin. `track(t,[[time,x,y],...])` returns interpolated coordinates and holds the endpoints. For directional pixel shading use `shade(highlight,midtone,shadow)` as a shape fill. Add `"round"` as its fourth argument for a highlight on the upper left of a curved surface. Paint coordinates follow the local geometry, including moving groups. Sprites can use separate palette entries for lit, shaded and textured pixels. A sketch runs without Node or browser APIs. Each sample has a 200 ms JavaScript execution budget and the VM has a 16 MiB heap limit.
+
+Use `easel render sketch.js --at 2`, `easel check sketch.js --seconds 12 --sheet sheet.png`, or `easel open sketch.js`. To replace the drawing in a running viewer, pipe `easel expand sketch.js` to `easel send --to NAME`. A successful editing op on an individual sketch node freezes the current frame for further node edits.
+
 ## The loop
 
 ```sh

@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 
 use crate::{load, FsAssets};
 
-const USAGE: &str = "easel check <file> [--json] [--sheet out.png]";
+const USAGE: &str = "easel check <file> [--json] [--sheet out.png] [--seconds N] [--staged]";
 
 /// Stills on the contact sheet (2 columns).
 const STILLS: usize = 8;
@@ -29,9 +29,15 @@ const WINDOWS: [f64; 2] = [0.1, 0.5];
 
 pub fn run(args: &[String]) -> Result<bool, String> {
     let (mut file, mut as_json, mut sheet) = (None, false, None);
+    let mut sample_span = None;
+    let mut staged = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
+            "--staged" => staged = true,
+            "--seconds" => {
+                sample_span = Some(it.next().and_then(|v| v.parse::<f64>().ok()).filter(|v| v.is_finite() && *v >= 0.5).ok_or("--seconds needs a finite duration of at least 0.5 seconds")?);
+            }
             "--json" => as_json = true,
             "--sheet" => sheet = Some(PathBuf::from(it.next().ok_or("--sheet needs a path")?)),
             s if file.is_none() && !s.starts_with('-') => file = Some(PathBuf::from(s)),
@@ -39,7 +45,7 @@ pub fn run(args: &[String]) -> Result<bool, String> {
         }
     }
     let file = file.ok_or(format!("check needs a file\n{USAGE}"))?;
-    let report = check(&file, sheet.as_deref());
+    let report = check(&file, sheet.as_deref(), sample_span, staged);
     let ok = report["ok"].as_bool() == Some(true);
     if as_json {
         println!("{}", serde_json::to_string_pretty(&report).expect("json"));
@@ -58,7 +64,7 @@ pub fn run(args: &[String]) -> Result<bool, String> {
 }
 
 /// Check one file; the report always comes back, failures included.
-pub fn check(path: &Path, sheet: Option<&Path>) -> Value {
+fn check(path: &Path, sheet: Option<&Path>, sample_span: Option<f64>, staged: bool) -> Value {
     let mut errors: Vec<String> = Vec::new();
     let fail = |errors: Vec<String>, checks: Value| json!({"file": path.display().to_string(), "ok": false, "errors": errors, "warnings": [], "checks": checks});
     let text = match std::fs::read_to_string(path) {
@@ -72,47 +78,60 @@ pub fn check(path: &Path, sheet: Option<&Path>) -> Value {
         Err(e) => return fail(vec![e], json!({"loads": false})),
     };
     let seconds = script.end();
-    let span = seconds.max(6.0);
-    let times: Vec<f64> = (0..STILLS).map(|k| 0.5 + k as f64 * (span - 0.5) / (STILLS - 1) as f64).collect();
+    let span = sample_span.unwrap_or_else(|| seconds.max(6.0));
+    let first = 0.5_f64.min(span / STILLS as f64);
+    let times: Vec<f64> = (0..STILLS).map(|k| first + k as f64 * (span - first) / (STILLS - 1) as f64).collect();
 
     let mut anim = Animator::new(FsAssets { base: base.clone() });
     let mut stills = Vec::new();
     let mut frame_ms = Vec::new();
     let mut first_frame_ms = None;
+    let mut warnings = Vec::new();
     for &t in &times {
+        let s = Instant::now();
         if let Err(e) = script.run_to(&mut anim, t) {
             errors.push(e.to_string());
             break;
         }
-        let s = Instant::now();
         let f = anim.frame(800, 450);
         frame_ms.push(s.elapsed().as_secs_f64() * 1000.0);
         first_frame_ms.get_or_insert(start.elapsed().as_secs_f64() * 1000.0);
         stills.push(f.to_rgba());
+        warnings.extend_from_slice(anim.warnings());
     }
-    let mut warnings: Vec<String> = anim.warnings().to_vec();
     warnings.extend(anim.log.iter().cloned());
 
     // motion: how much of the picture changes over each window, sampled across the run
     let mut probe = Animator::new(FsAssets { base });
     let (mut pscript, _) = load(&text).expect("loaded above");
     let mut diffs = Vec::new();
-    for &t in &times {
-        if pscript.run_to(&mut probe, t).is_err() {
+    let between_stills = (span - first) / (STILLS - 1) as f64;
+    'samples: for &t in &times {
+        if let Err(e) = pscript.run_to(&mut probe, t) {
+            errors.push(e.to_string());
             break;
         }
         let a = probe.frame(400, 225).to_rgba();
         let mut most = 0.0f64;
         for w in WINDOWS {
-            if pscript.run_to(&mut probe, t + w).is_err() {
-                break;
+            // Keep the forward-only probe at or before the next sample on short clips.
+            if let Err(e) = pscript.run_to(&mut probe, t + w.min(between_stills)) {
+                errors.push(e.to_string());
+                break 'samples;
             }
+            warnings.extend_from_slice(probe.warnings());
             most = most.max(diff(&a, &probe.frame(400, 225).to_rgba()));
         }
         diffs.push(most);
     }
+    warnings.extend(probe.log);
+    warnings.sort();
+    warnings.dedup();
     let motion = if diffs.is_empty() { 0.0 } else { diffs.iter().sum::<f64>() / diffs.len() as f64 };
     let moving_share = if diffs.is_empty() { 0.0 } else { diffs.iter().filter(|d| **d > MOVING).count() as f64 / diffs.len() as f64 };
+    // A staged reveal may hold still for several seconds between changes.
+    // Count visible transitions across the contact sheet as well as short-window motion.
+    let transitions = stills.windows(2).filter(|pair| diff(&pair[0], &pair[1]) > MOVING).count();
     let blank = stills.iter().filter(|s| blankness(s) > 0.97).count();
     let mean_ms = if frame_ms.is_empty() { 0.0 } else { frame_ms.iter().sum::<f64>() / frame_ms.len() as f64 };
 
@@ -125,7 +144,7 @@ pub fn check(path: &Path, sheet: Option<&Path>) -> Value {
         "loads": true,
         "renders": errors.is_empty() && stills.len() == STILLS,
         "no_warnings": warnings.is_empty(),
-        "moves": moving_share >= 0.5,
+        "moves": moving_share >= 0.5 || (staged && transitions >= 2),
         "no_blank_frames": blank == 0,
         "fast": mean_ms <= BUDGET_MS,
     });
@@ -142,6 +161,9 @@ pub fn check(path: &Path, sheet: Option<&Path>) -> Value {
         "first_frame_ms": r2(first_frame_ms.unwrap_or(0.0)),
         "motion": (motion * 10000.0).round() / 10000.0,
         "moving_share": r2(moving_share),
+        "continuous_motion_pass": moving_share >= 0.5,
+        "staged": staged,
+        "visible_transitions": transitions,
         "blank_frames": blank,
         "bytes": text.len(),
         "build": if cfg!(debug_assertions) { "debug" } else { "release" },
@@ -198,4 +220,23 @@ fn write_sheet(path: &Path, stills: &[Vec<u8>]) -> Result<(), String> {
     enc.set_depth(png::BitDepth::Eight);
     let mut w = enc.write_header().map_err(|e| e.to_string())?;
     w.write_image_data(&buf).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn staged_animation_can_hold_between_changes_but_a_static_picture_fails() {
+        let file = std::env::temp_dir().join(format!("easel-check-staged-{}.js", std::process::id()));
+        let staged = "function draw(t){rect(40,25,210,110,t<5?'#f00':t<12?'#0f0':'#00f')}";
+        std::fs::write(&file, staged).unwrap();
+        let report = check(&file, None, Some(20.0), true);
+        assert_eq!(report["checks"]["moves"], true);
+        assert_eq!(report["continuous_motion_pass"], false);
+        assert_eq!(report["visible_transitions"], 2);
+        std::fs::write(&file, "function draw(t){rect(40,25,210,110,'#f00')}").unwrap();
+        assert_eq!(check(&file, None, Some(20.0), true)["checks"]["moves"], false);
+        std::fs::remove_file(file).unwrap();
+    }
 }

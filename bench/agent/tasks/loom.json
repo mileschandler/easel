@@ -1,0 +1,7 @@
+{
+  "id": "loom",
+  "category": "hero-art",
+  "prompt": "A wooden loom weaving a striped scarf. The shuttle crosses between the upright threads, the beater taps each row into place, and the finished fabric gradually grows.",
+  "seconds": 12,
+  "expect": ["a recognizable loom with upright warp threads", "a shuttle moving across the warp", "a beater tapping the woven rows", "striped fabric visibly lengthening"]
+}

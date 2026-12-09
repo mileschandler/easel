@@ -19,12 +19,13 @@ use easel_term::{Backend, Key, Terminal};
 
 mod bench;
 mod check;
+mod examples;
 mod live;
 mod open;
 
 const USAGE: &str = "usage:
   easel render <file | -> [options]
-      <file> is a scene (.json) or a script of ops (.jsonl, each op may have \"at\": seconds).
+      <file> is a JavaScript drawing (.js), a scene (.json), or timed ops (.jsonl).
       -o, --out PATH    output PNG (default: <file>.png)
       --size WxH        output size in pixels (default 800x450)
       --at S            render the moment S seconds in (default 0)
@@ -35,17 +36,22 @@ const USAGE: &str = "usage:
       Open or reuse a sibling viewer and print its name for send --to.
       Rex: --session SESSION_ID --block BLOCK_ID (interactive defaults require a verified source pane).
       Ghostty/macOS: --surface SURFACE_ID or --surface focused.
-  easel play [file] [options]
+  easel prompt [request words...]
+      Print the self-contained scene-writing instructions for a fresh agent.
+  easel example [name]
+      List the bundled shaded sketches or print one as editable JavaScript.
+  easel play [file | --example NAME] [options]
       Show a scene or script live in this terminal (Sixel, Kitty graphics, or
       coloured half-blocks), and take ops from `easel send` while it runs.
       With no file, start empty and wait for ops. Keys: q quit, space pause, r restart.
+      --frames N        exit after flushing N terminal frames
       --name NAME       session name for `send` (default \"default\")
       --fps F           frames per second (default 15 for images, 30 for half-blocks)
       --backend B       auto, sixel, kitty or halfblock (default auto)
   easel expand <file | ->
       Print the plain ops a file becomes, one per line with its \"at\" time: the
       engine's let, defs, layout, \"@id.side\" pins, links, story and focus expanded.
-  easel check <file> [--json] [--sheet out.png]
+  easel check <file> [--json] [--sheet out.png] [--seconds N] [--staged]
       Plain checks: it loads, renders without warnings, moves, has no blank frames,
       and renders in under 33 ms at 800x450. --sheet writes 8 stills in a grid.
       Exits non-zero if any check fails.
@@ -93,6 +99,15 @@ fn setup(args: &[String]) -> Result<String, String> {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
+        Some("prompt") => {
+            println!("{}", include_str!("../../../docs/cold-prompt.txt").trim_end());
+            if args.len() > 1 { println!("\nRequest: {}", args[1..].join(" ")); }
+            ExitCode::SUCCESS
+        }
+        Some("example") => match examples::print(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => { eprintln!("easel: {e}"); ExitCode::FAILURE }
+        },
         Some("render") => match render(&args[1..]) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
@@ -247,13 +262,19 @@ fn render(args: &[String]) -> Result<(), String> {
 
 fn play(args: &[String]) -> Result<(), String> {
     let (mut input, mut fps, mut force) = (None, None, None);
+    let mut example = None;
+    let mut frames_left: Option<u32> = None;
     let mut name = "default".to_string();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
+            "--example" if example.is_none() => example = Some(it.next().ok_or("--example needs a name")?),
             "--fps" => {
                 let v = it.next().and_then(|v| v.parse::<f64>().ok()).filter(|n| n.is_finite() && *n > 0.0);
                 fps = Some(v.ok_or("--fps needs a positive number")?.clamp(1.0, 120.0));
+            }
+            "--frames" => {
+                frames_left = Some(it.next().and_then(|s| s.parse::<u32>().ok()).filter(|&n| n > 0).ok_or("--frames needs a positive integer")?);
             }
             "--backend" => {
                 let b = it.next().ok_or("--backend needs a value")?;
@@ -268,14 +289,16 @@ fn play(args: &[String]) -> Result<(), String> {
 {USAGE}")),
         }
     }
-    let (source, base, label) = match &input {
-        Some(input) => {
+    let (source, base, label) = match (&input, example) {
+        (Some(_), Some(_)) => return Err("choose a scene file or a bundled example".into()),
+        (None, Some(id)) => (examples::source(id)?.to_string(), PathBuf::new(), id.clone()),
+        (Some(input), None) => {
             let path = Path::new(input);
             let text = std::fs::read_to_string(path).map_err(|e| format!("{input}: {e}"))?;
             let label = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(input.clone());
             (text, path.parent().map(Path::to_path_buf).unwrap_or_default(), label)
         }
-        None => (String::new(), std::env::current_dir().unwrap_or_default(), "live".to_string()),
+        (None, None) => (String::new(), std::env::current_dir().unwrap_or_default(), "live".to_string()),
     };
     let fresh = || seed_viewer(&source, &base).map_err(|e| format!("{label}: {e}"));
     let (mut anim, mut script, mut engine) = fresh()?;
@@ -324,6 +347,7 @@ fn play(args: &[String]) -> Result<(), String> {
             t += now.duration_since(last).as_secs_f64();
         }
         last = now;
+        let draw_start = Instant::now();
         let still = anim.is_settled() && script.done();
         if error.is_none() {
             if let Err(e) = script.run_to_with(&mut anim, t, |next| engine = *next) {
@@ -331,8 +355,7 @@ fn play(args: &[String]) -> Result<(), String> {
                 dirty = true;
             }
         }
-        if dirty || !(still && anim.is_settled() && script.done()) {
-            let draw_start = Instant::now();
+        if frames_left.is_some() || dirty || !(still && anim.is_settled() && script.done()) {
             let (w, h) = term.frame_px();
             if let Some(log) = std::env::var_os("EASEL_LOG") {
                 use std::io::Write as _;
@@ -349,6 +372,10 @@ fn play(args: &[String]) -> Result<(), String> {
             };
             let status = format!(" easel · {label} · {t:.1}s · {state} · {} {w}x{h} {frame_ms:.0}ms · send --to {} · q quit  space pause  r restart", term.backend().name(), server.name);
             term.draw(&frame.to_rgba(), frame.width(), frame.height(), &status).map_err(|e| format!("terminal: {e}"))?;
+            if let Some(n) = &mut frames_left {
+                *n -= 1;
+                if *n == 0 { return error.map_or(Ok(()), Err); }
+            }
             // render + encode + write, shown on the next frame's status line
             frame_ms = frame_ms * 0.8 + draw_start.elapsed().as_secs_f64() * 1000.0 * 0.2;
             dirty = false;
@@ -387,7 +414,7 @@ fn live_op(engine: &mut Engine, anim: &mut Animator, script: &mut LiveScript, li
         Err(_) => return anim.apply(line),
     };
     let now = anim.clock();
-    let replaces = v["op"] == "scene" || (v.get("op").is_none() && v.get("nodes").is_some());
+    let replaces = v["op"] == "scene" || v["op"] == "sketch" || (v.get("op").is_none() && v.get("nodes").is_some());
     let mut replacement = replaces.then(|| Box::new(engine.for_replacement()));
     let ops = match replacement.as_deref_mut().unwrap_or(engine).expand(v, Some(now)) {
         Ok(ops) => ops,

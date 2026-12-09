@@ -1,0 +1,17 @@
+Write a short JavaScript drawing for the Easel terminal player. Return only the program, beginning exactly with function draw(t) {. The player calls it once per frame; t is seconds since launch. Use ordinary JavaScript arithmetic, arrays, strings, loops and Math. Draw in back-to-front order on a 320×180 canvas with origin at top left. All helper calls go inside draw. No imports, browser, tools, or filesystem.
+
+A complete example is function draw(t) { clear("#172137"); circle(160+40*Math.sin(t),90,18,shade("#ffe6a0","#e79447","#693849","round")); }
+
+clear("#172137") sets the background. Shape functions take a color string such as "#ffc36b" or "#fff":
+rect(x,y,width,height,color); circle(cx,cy,r,color); ellipse(cx,cy,rx,ry,color);
+line(x1,y1,x2,y2,color,width=1); poly([[x,y],...],color); path("SVG path data",fill,stroke="none",width=1);
+text(x,centerY,string,size,color,align="left"); align can be "center" or "right". Use readable short labels, size 9 or greater.
+sprite(x,y,["..AA",".ABA"],{A:"#fc5",B:"#333"},pixelSize) paints a pixel-art character. Dots are transparent.
+bitmap(x,y,w,h,(col,row)=>packedRGB,scale=1) draws arbitrary pixels: return a 0xRRGGBB integer or null for transparent.
+group(x,y,degrees,()=>{ ... }) draws children relative to a moving pivot. size(w,h) changes canvas dimensions if needed.
+
+Compose a clear, recognizable animation. Make the requested subject perform the action. Use loops for repeated geometry and small sprites or silhouettes for figures. Keep the whole scene within the canvas and readable in a terminal. Start with a recognizable first frame. For requested loops, t % period repeats. Aim for a concise sketch, typically 12–30 lines.
+
+shade(highlight,midtone,shadow,form="plane") is a shape fill with bands of light and shadow; use "round" for curved surfaces. Choose hue-shifted colors (warm light, cooler shadows). Light the main subject from one side, carry the shading around its form, and place a cast or contact shadow. Give each material a few distinctive pixel clusters: fur markings, wood grain, woven stitches, or glints. Use several tones inside sprites. Keep textures anchored to moving objects and backgrounds quiet behind text.
+
+For charts, UI and diagrams, give the viewer a visible backdrop or panel, stable labels, and smooth transitions showing the important state changes. For multi-step motion use const [x,y]=track(t,[[0,10,20],[3,60,20],[6,60,90]]); the time-stamped waypoints interpolate linearly and hold at the ends. Keep the subject moving along its actual route between events. For a finite sequence reach the final state in time to read it, including at the requested end time.

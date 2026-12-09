@@ -13,7 +13,7 @@ use crate::scene::{Error, SNode, Scene};
 use crate::value;
 
 /// Every op name.
-pub const OPS: &[&str] = &["scene", "add", "patch", "animate", "remove", "edge", "emit", "summary", "snapshot"];
+pub const OPS: &[&str] = &["scene", "sketch", "add", "patch", "animate", "remove", "edge", "emit", "summary", "snapshot"];
 /// Most emits in flight at once.
 pub const MAX_EMITS: usize = 500;
 
@@ -52,6 +52,9 @@ impl Reply {
 /// A scene with a clock. Ops change it; [`Animator::frame`] draws the current moment.
 pub struct Animator {
     scene: Scene,
+    sketch: Option<crate::sketch::Sketch>,
+    // Keep materialized bitmap layers available to later live edits.
+    sketch_assets: Option<AssetCache>,
     /// Seconds since the animator started (scripts are timed on this clock).
     clock: f64,
     /// Clock time of the last `scene` op: scene time is `clock - epoch`.
@@ -70,6 +73,8 @@ impl Animator {
     pub fn new(assets: impl Assets + Send + 'static) -> Animator {
         let mut a = Animator {
             scene: Scene::default(),
+            sketch: None,
+            sketch_assets: None,
             clock: 0.0,
             epoch: 0.0,
             assets: AssetCache::new(assets),
@@ -109,6 +114,10 @@ impl Animator {
 
     /// Move the clock on by `dt` seconds, running scheduled ops as they come due.
     pub fn advance(&mut self, dt: f64) {
+        if let Err(e) = self.advance_checked(dt) { self.log.push(e.0); }
+    }
+
+    fn advance_checked(&mut self, dt: f64) -> Result<(), Error> {
         let target = self.clock + dt.max(0.0);
         loop {
             self.pending.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -124,8 +133,25 @@ impl Animator {
                 _ => break,
             }
         }
+        let changed = target > self.clock;
         self.clock = target;
+        if changed {
+            if let Some(sketch) = &self.sketch {
+                match sketch.frame(self.scene_time()) {
+                    Ok((scene, compiled, assets)) => {
+                        self.sketch_assets = Some(assets);
+                        self.scene = scene;
+                        self.compiled = Some(compiled);
+                    }
+                    Err(e) => {
+                        self.sketch = None;
+                        return Err(e);
+                    }
+                }
+            }
+        }
         self.prune();
+        Ok(())
     }
 
     /// Draw the current moment at `w` x `h` pixels.
@@ -135,7 +161,7 @@ impl Animator {
 
     /// Whether nothing will change from now on unless an op arrives (a live view can idle).
     pub fn is_settled(&self) -> bool {
-        self.pending.is_empty() && self.stage().settles().is_some_and(|s| s <= self.scene_time())
+        self.sketch.is_none() && self.pending.is_empty() && self.stage().settles().is_some_and(|s| s <= self.scene_time())
     }
 
     /// Apply one op line.
@@ -155,24 +181,51 @@ impl Animator {
             return Reply::Err(format!("missing \"op\"; one of {}", OPS.join(", ")));
         };
         match op {
+            "sketch" => {
+                let Some(source) = o.get("source").and_then(Value::as_str) else { return Reply::Err("sketch needs source".into()); };
+                return match crate::sketch::Sketch::new(source).and_then(|sketch| Ok((sketch.frame(0.0)?, sketch))) {
+                    Ok(((scene, compiled, assets), sketch)) => {
+                        self.sketch_assets = Some(assets);
+                        self.scene = scene;
+                        self.compiled = Some(compiled);
+                        self.sketch = Some(sketch);
+                        self.epoch = self.clock;
+                        self.pending.clear();
+                        Reply::Ok
+                    }
+                    Err(e) => Reply::Err(e.0),
+                };
+            }
             "summary" => return Reply::Summary(self.summary()),
             "snapshot" => return Reply::Snapshot(o.get("path").and_then(Value::as_str).map(str::to_string)),
             _ => {}
         }
         let saved = (self.scene.clone(), self.epoch, self.pending.clone(), self.emits);
-        let r = self.edit(op, o).and_then(|()| self.recompile());
+        let r = self.edit(op, o).and_then(|()| {
+            if op == "scene" {
+                self.compiled = Some(compile(&self.scene, &mut self.assets)?);
+                self.sketch_assets = None;
+                Ok(())
+            } else {
+                self.recompile()
+            }
+        });
         match r {
-            Ok(()) => Reply::Ok,
+            Ok(()) => {
+                self.sketch = None;
+                Reply::Ok
+            }
             Err(e) => {
                 (self.scene, self.epoch, self.pending, self.emits) = saved;
-                self.recompile().expect("the previous scene compiled");
+                // recompile only replaces the stage after successful compilation.
                 Reply::Err(e.0)
             }
         }
     }
 
     fn recompile(&mut self) -> Result<(), Error> {
-        self.compiled = Some(compile(&self.scene, &mut self.assets)?);
+        let assets = self.sketch_assets.as_mut().unwrap_or(&mut self.assets);
+        self.compiled = Some(compile(&self.scene, assets)?);
         Ok(())
     }
 
@@ -342,7 +395,7 @@ impl Animator {
 
     fn schedule(&mut self, op: &Value, after: f64) -> Result<(), Error> {
         match op.get("op").and_then(Value::as_str) {
-            Some("scene") => Err(Error("emit: \"then\" can't replace the scene".into())),
+            Some("scene" | "sketch") => Err(Error("emit: \"then\" can't replace the scene".into())),
             Some(name) if OPS.contains(&name) => {
                 self.pending.push((self.clock + after, op.clone()));
                 Ok(())
@@ -563,7 +616,7 @@ impl<T> Script<T> {
         loop {
             match self.ops.get(self.next) {
                 Some((at, op, _)) if *at <= t + 1e-9 => {
-                    a.advance(*at - a.clock());
+                    a.advance_checked(*at - a.clock())?;
                     if let Reply::Err(e) = a.apply_value(op.clone()) {
                         return Err(Error(format!("op at {at}s ({}): {e}", op.get("op").and_then(Value::as_str).unwrap_or("?"))));
                     }
@@ -573,8 +626,7 @@ impl<T> Script<T> {
                 _ => break,
             }
         }
-        a.advance(t - a.clock());
-        Ok(())
+        a.advance_checked(t - a.clock())
     }
 
     /// Schedule one more op at clock time `at` (after any already due then).

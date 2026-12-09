@@ -1,5 +1,6 @@
 {
  "id": "git-merge",
+ "motion": "staged",
  "category": "explainer",
  "prompt": "Show how git branches work: commits on main, a feature branch splitting off with two commits, main getting one more commit, then the feature branch merging back into main.",
  "seconds": 20,
