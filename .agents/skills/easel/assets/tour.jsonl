@@ -1,0 +1,13 @@
+{"canvas":[540,220],"view":[540,260],"safe":"0 0 48","background":"#132133","nodes":[
+  {"id":"stages","layout":"row","gap":160,"children":[
+    {"id":"source","type":"rect","w":110,"h":56,"label":"Source","fill":"surface","stroke":"accent"},
+    {"id":"result","type":"rect","w":110,"h":56,"label":"Result","fill":"surface","stroke":"good"}]},
+  {"id":"caption","type":"text","screen":true,"x":18,"y":236,"text":"","size":16,"fill":"fg"}],
+ "links":[{"from":"source","to":"result","stroke":"muted"}]}
+
+{"op":"story","text_to":"caption","move":0.8,"beats":[
+  {"focus":"stages","text":"An input travels from source to result."},
+  {"focus":"source","text":"The source emits a value."},
+  {"focus":["source","result"],"text":"Follow the value across the connection.","steps":[
+    {"travel":{"type":"circle","r":6,"fill":"warn"},"along":"source>result","for":1.4}]},
+  {"focus":"result","text":"The result receives the value.","steps":[{"set":"result","stroke":"warn"}]}]}
