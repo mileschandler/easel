@@ -2,6 +2,9 @@
 let frame, list, serial;
 function size(w, h) { frame.canvas = [w, h]; }
 function clear(color) { frame.background = color; }
+// Sketches draw as crisp pixel art, one art pixel per canvas unit, unless they ask otherwise:
+// look("smooth") for anti-aliased vectors, or any scene look such as "crt" or {pixel:90}.
+function look(value) { frame.look = value; }
 function shape(type, props) {
     if (++serial > 8192) throw new Error("too many shapes in one frame");
     list.push({id: "s" + serial, type, ...props});
@@ -11,7 +14,8 @@ function shade(highlight, midtone, shadow, form="plane") {
     const stops = [[0,highlight],[.19,highlight],[.34,midtone],[.60,midtone],[.77,shadow],[1,shadow]];
     return form === "round" ? {radial:[.30,.24,.79],stops} : {linear:[.12,0,.38,1],stops};
 }
-function rect(x, y, w, h, fill) { shape("rect", {x,y,w,h,fill,stroke:"none"}); }
+// Sketch rectangles are square-cornered, unlike scene rects (which default to r: 6).
+function rect(x, y, w, h, fill) { shape("rect", {x,y,w,h,r:0,fill,stroke:"none"}); }
 function circle(x, y, r, fill) { shape("circle", {x,y,r,fill,stroke:"none"}); }
 function ellipse(x, y, rx, ry, fill) { shape("ellipse", {x,y,rx,ry,fill,stroke:"none"}); }
 function line(x, y, x2, y2, stroke, width=1) { shape("line", {x,y,x2,y2,stroke,width}); }
@@ -32,6 +36,7 @@ function sample(t, draw) {
     list = frame.nodes;
     serial = 0;
     draw(t);
+    if (frame.look === undefined) frame.look = {pixel: Math.max(16, Math.min(2000, Math.round(frame.canvas[1])))};
     return JSON.stringify(frame);
 }
 

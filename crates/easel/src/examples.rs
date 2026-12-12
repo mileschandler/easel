@@ -10,6 +10,7 @@ const EXAMPLES: &[(&str, &str)] = sketches!(
     "cat-seesaw",
     "git-merge",
     "http-request",
+    "ironworks",
     "job-queue",
     "kite",
     "loading",

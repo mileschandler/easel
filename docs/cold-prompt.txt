@@ -9,6 +9,7 @@ text(x,centerY,string,size,color,align="left"); align can be "center" or "right"
 sprite(x,y,["..AA",".ABA"],{A:"#fc5",B:"#333"},pixelSize) paints a pixel-art character. Dots are transparent.
 bitmap(x,y,w,h,(col,row)=>packedRGB,scale=1) draws arbitrary pixels: return a 0xRRGGBB integer or null for transparent.
 group(x,y,degrees,()=>{ ... }) draws children relative to a moving pivot. size(w,h) changes canvas dimensions if needed.
+The player shows the canvas as crisp pixel art, one pixel per canvas unit, with square rect corners. For rich pixel art, choose a limited palette with 3–5 tones per material, dither between tones with a 4×4 Bayer pattern, and paint fine detail through bitmap. look("smooth") switches to anti-aliased vectors.
 
 Compose a clear, recognizable animation. Make the requested subject perform the action. Use loops for repeated geometry and small sprites or silhouettes for figures. Keep the whole scene within the canvas and readable in a terminal. Start with a recognizable first frame. For requested loops, t % period repeats. Aim for a concise sketch, typically 12–30 lines.
 
