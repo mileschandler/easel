@@ -11,7 +11,7 @@ Start with the thing the user wants to see. Put a recognizable first frame in th
 
 Run `easel prompt "the user's request"` to get the self-contained sketch API and drawing guidance from the installed player. Write a JavaScript `function draw(t)` that computes each frame from elapsed seconds. For illustrated subjects, place a consistent light source, choose highlight, midtone and shadow colors, and carry texture with the moving object. The `shade` fill works for curved and planar surfaces. Use sprite palettes or a `bitmap` callback for hand-placed pixels. Keep diagram text legible against quiet surfaces.
 
-Run `easel example` to list the bundled editable sketches. Choose a relevant reference when the request calls for it: `easel example planet` shows a rotating surface under fixed light, and `easel example loom` shows woven stitches. `easel play --example NAME` plays a bundled sketch from any directory.
+Run `easel example` to list the bundled editable sketches. Choose a relevant reference when the request calls for it: `easel example planet` shows a rotating surface under fixed light, `easel example loom` shows woven stitches, and `easel example ironworks` paints a whole dithered pixel-art scene through one bitmap. `easel play --example NAME` plays a bundled sketch from any directory.
 
 Save the drawing as `sketch.js`. Open a new viewer with `easel open sketch.js`, using the host targeting below where necessary. For an existing viewer, run `easel expand sketch.js | easel send --to "$viewer"`. Check a still at a meaningful time for the requested action, lighting, and material detail.
 

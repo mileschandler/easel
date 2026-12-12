@@ -140,6 +140,22 @@ mod tests {
     }
 
     #[test]
+    fn sketches_draw_square_crisp_pixels_unless_they_ask_for_smooth() {
+        let frame = |source: &str| {
+            let mut anim = Animator::new(NoAssets);
+            let mut script = Script::from_values(vec![json!({"op":"sketch","source":source})]).unwrap();
+            script.run_to(&mut anim, 0.0).unwrap();
+            anim.frame(64, 32)
+        };
+        let square = frame("function draw(t){size(32,16);clear('#000');rect(0,0,32,16,'#fff');circle(8,8,3.3,'#f00')}");
+        assert_eq!(square.pixel(0, 0).r, 255, "rect corners are square");
+        let edge = square.pixel(16, 10);
+        assert!(edge.r == 255 || edge.r == 0, "pixel look snaps edges to the palette, got {edge:?}");
+        let smooth = frame("function draw(t){look('smooth');size(32,16);clear('#000');rect(0,0,32,16,'#fff')}");
+        assert_eq!(smooth.pixel(0, 0).r, 255);
+    }
+
+    #[test]
     fn shaded_shape_moves_with_its_highlight_and_shadow() {
         let source = r##"function draw(t) {
             size(64,32); clear("#000");
